@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Управление пользователями — Канбан техподдержки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+  :root {
+  --bg: #f5f5f7;
+  --text: #111;
+  --card-bg: #ffffff;
+  --header-bg: #111827;
+  --header-text: #f9fafb;
+  --border: #e5e7eb;
+  --border-light: #d1d5db;
+  --input-bg: #ffffff;
+  --input-border: #d1d5db;
+  --btn-secondary-bg: #e5e7eb;
+  --btn-secondary-text: #111827;
+  --label-text: #4b5563;
+  --error-bg: #fee2e2;
+  --error-text: #b91c1c;
+  --success-bg: #d1fae5;
+  --success-text: #065f46;
+  --modal-overlay: rgba(0, 0, 0, 0.5);
+}
+
+body.dark {
+  --bg: #0f172a;
+  --text: #e5e7eb;
+  --card-bg: #1e293b;
+  --header-bg: #1e293b;
+  --header-text: #f1f5f9;
+  --border: #475569;
+  --border-light: #64748b;
+  --input-bg: #0f172a;
+  --input-border: #475569;
+  --btn-secondary-bg: #475569;
+  --btn-secondary-text: #f1f5f9;
+  --label-text: #cbd5e1;
+  --error-bg: #7f1d1d;
+  --error-text: #fca5a5;
+  --success-bg: #064e3b;
+  --success-text: #6ee7b7;
+  --modal-overlay: rgba(0, 0, 0, 0.7);
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+header {
+  padding: 10px 20px;
+  background: var(--header-bg);
+  color: var(--header-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 60px;
+}
+
+header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+header .user {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header .user a {
+  color: #9ca3af;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+header .user a:hover {
+  color: #f9fafb;
+  text-decoration: underline;
+}
+
+.theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--header-text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+main {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 16px 18px;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  margin-bottom: 16px;
+}
+
+body.dark .card {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.card h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  text-decoration: none;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+
+.btn-secondary:hover {
+  opacity: 0.9;
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
+.btn-small {
+  padding: 4px 8px;
+  font-size: 12px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 12px;
+}
+
+.field label {
+  font-size: 12px;
+  margin-bottom: 4px;
+  color: var(--label-text);
+}
+
+.field input,
+.field select {
+  padding: 7px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table th,
+table td {
+  padding: 10px 12px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+
+table th {
+  font-weight: 600;
+  color: var(--label-text);
+  background: var(--bg);
+}
+
+table tr:hover {
+  background: var(--bg);
+}
+
+.badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+
+.badge-admin {
+  background: #dc2626;
+  color: white;
+}
+
+.badge-agent {
+  background: #2563eb;
+  color: white;
+}
+
+.error-message {
+  background: var(--error-bg);
+  color: var(--error-text);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.success-message {
+  background: var(--success-bg);
+  color: var(--success-text);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--modal-overlay);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.actions-cell {
+  display: flex;
+  gap: 6px;
+}
+  </style>
+</head>
+<body>
+<header>
+  <h1>Канбан техподдержки</h1>
+  <div class="user">
+    <span id="currentUserLabel">Загрузка...</span>
+    <a href="/">Главная</a>
+    <a href="/analytics">Аналитика</a>
+    <a href="/logout">Выйти</a>
+    <button class="theme-toggle" onclick="toggleTheme()">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Тёмная</span>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+      <h2 style="margin: 0;">Управление пользователями</h2>
+      <button class="btn btn-primary" onclick="openCreateModal()">+ Добавить пользователя</button>
+    </div>
+    
+    <div class="error-message" id="errorMessage"></div>
+    <div class="success-message" id="successMessage"></div>
+    
+    <div class="table-container">
+      <table id="usersTable">
+        <thead>
+          <tr>
+            <th>Логин</th>
+            <th>Имя</th>
+            <th>Роль</th>
+            <th>Грейд</th>
+            <th>Действия</th>
+          </tr>
+        </thead>
+        <tbody id="usersTableBody">
+          <tr>
+            <td colspan="5" style="text-align: center; padding: 20px;">Загрузка...</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <h2 id="modalTitle">Добавить пользователя</h2>
+    <div class="error-message" id="modalError"></div>
+    
+    <div class="field">
+      <label>Логин *</label>
+      <input type="text" id="usernameInput" placeholder="username" required>
+    </div>
+    
+    <div class="field">
+      <label>Отображаемое имя *</label>
+      <input type="text" id="displayNameInput" placeholder="Имя Фамилия" required>
+    </div>
+    
+    <div class="field">
+      <label>Пароль *</label>
+      <input type="password" id="passwordInput" placeholder="Минимум 4 символа" required>
+    </div>
+    
+    <div class="field">
+      <label>Роль *</label>
+      <select id="roleInput" required>
+        <option value="agent">Агент</option>
+        <option value="admin">Администратор</option>
+      </select>
+    </div>
+    
+    <div class="field" id="gradeField">
+      <label>Грейд</label>
+      <select id="gradeInput">
+        <option value="trainee">Стажер</option>
+        <option value="specialist" selected>Специалист</option>
+        <option value="senior_specialist">Старший специалист</option>
+        <option value="expert">Эксперт</option>
+      </select>
+    </div>
+    
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="saveUser()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentEditingUsername = null;
+let usersList = [];
+
+async function loadCurrentUser() {
+  const res = await fetch('/api/me');
+  if (res.status === 401) {
+    window.location.href = '/login';
+    return;
+  }
+  const data = await res.json();
+  document.getElementById('currentUserLabel').innerText = data.display_name || data.username;
+}
+
+async function loadUsers() {
+  try {
+    const res = await fetch('/api/admin/users');
+    if (res.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    if (res.status === 403) {
+      window.location.href = '/';
+      return;
+    }
+    if (!res.ok) {
+      showError('Ошибка загрузки пользователей');
+      return;
+    }
+    const data = await res.json();
+    usersList = data.users;
+    renderUsers();
+  } catch (e) {
+    showError('Ошибка соединения с сервером');
+  }
+}
+
+function renderUsers() {
+  const tbody = document.getElementById('usersTableBody');
+  if (usersList.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 20px;">Нет пользователей</td></tr>';
+    return;
+  }
+  
+  tbody.innerHTML = usersList.map(user => {
+    const roleBadge = user.role === 'admin' 
+      ? '<span class="badge badge-admin">Админ</span>'
+      : '<span class="badge badge-agent">Агент</span>';
+    
+    const gradeBadge = user.grade 
+      ? `<span class="badge">${getGradeDisplay(user.grade)}</span>`
+      : '<span style="color: var(--ticket-meta);">—</span>';
+    
+    return `
+      <tr>
+        <td><strong>${escapeHtml(user.username)}</strong></td>
+        <td>${escapeHtml(user.display_name)}</td>
+        <td>${roleBadge}</td>
+        <td>${gradeBadge}</td>
+        <td class="actions-cell">
+          <button class="btn btn-secondary btn-small" onclick="editUser('${escapeHtml(user.username)}')">Изменить</button>
+          <button class="btn btn-danger btn-small" onclick="deleteUser('${escapeHtml(user.username)}')" ${user.role === 'admin' ? 'disabled' : ''}>Удалить</button>
+        </td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function getGradeDisplay(grade) {
+  const grades = {
+    'trainee': 'Стажер',
+    'specialist': 'Специалист',
+    'senior_specialist': 'Старший специалист',
+    'expert': 'Эксперт'
+  };
+  return grades[grade] || grade;
+}
+
+function escapeHtml(text) {
+  const div = document.createElement('div');
+  div.textContent = text;
+  return div.innerHTML;
+}
+
+function showError(message) {
+  const errorDiv = document.getElementById('errorMessage');
+  errorDiv.innerText = message;
+  errorDiv.style.display = 'block';
+  setTimeout(() => {
+    errorDiv.style.display = 'none';
+  }, 5000);
+}
+
+function showSuccess(message) {
+  const successDiv = document.getElementById('successMessage');
+  successDiv.innerText = message;
+  successDiv.style.display = 'block';
+  setTimeout(() => {
+    successDiv.style.display = 'none';
+  }, 3000);
+}
+
+function openCreateModal() {
+  currentEditingUsername = null;
+  document.getElementById('modalTitle').innerText = 'Добавить пользователя';
+  document.getElementById('usernameInput').value = '';
+  document.getElementById('usernameInput').disabled = false;
+  document.getElementById('displayNameInput').value = '';
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('roleInput').value = 'agent';
+  document.getElementById('gradeInput').value = 'specialist';
+  document.getElementById('modalError').style.display = 'none';
+  updateGradeFieldVisibility();
+  document.getElementById('userModal').classList.add('show');
+}
+
+function editUser(username) {
+  const user = usersList.find(u => u.username === username);
+  if (!user) return;
+  
+  currentEditingUsername = username;
+  document.getElementById('modalTitle').innerText = 'Изменить пользователя';
+  document.getElementById('usernameInput').value = user.username;
+  document.getElementById('usernameInput').disabled = true;
+  document.getElementById('displayNameInput').value = user.display_name;
+  document.getElementById('passwordInput').value = '';
+  document.getElementById('passwordInput').placeholder = 'Оставить пустым, чтобы не менять';
+  document.getElementById('roleInput').value = user.role;
+  document.getElementById('gradeInput').value = user.grade || 'specialist';
+  document.getElementById('modalError').style.display = 'none';
+  updateGradeFieldVisibility();
+  document.getElementById('userModal').classList.add('show');
+}
+
+function updateGradeFieldVisibility() {
+  const role = document.getElementById('roleInput').value;
+  const gradeField = document.getElementById('gradeField');
+  if (role === 'agent') {
+    gradeField.style.display = 'block';
+  } else {
+    gradeField.style.display = 'none';
+  }
+}
+
+document.getElementById('roleInput').addEventListener('change', updateGradeFieldVisibility);
+
+function closeModal() {
+  document.getElementById('userModal').classList.remove('show');
+  currentEditingUsername = null;
+}
+
+async function saveUser() {
+  const username = document.getElementById('usernameInput').value.trim().toLowerCase();
+  const displayName = document.getElementById('displayNameInput').value.trim();
+  const password = document.getElementById('passwordInput').value;
+  const role = document.getElementById('roleInput').value;
+  const grade = document.getElementById('gradeInput').value;
+  const errorDiv = document.getElementById('modalError');
+  
+  errorDiv.style.display = 'none';
+  
+  // Валидация
+  if (!username) {
+    errorDiv.innerText = 'Логин обязателен';
+    errorDiv.style.display = 'block';
+    return;
+  }
+  
+  if (!displayName) {
+    errorDiv.innerText = 'Отображаемое имя обязательно';
+    errorDiv.style.display = 'block';
+    return;
+  }
+  
+  if (!currentEditingUsername && !password) {
+    errorDiv.innerText = 'Пароль обязателен';
+    errorDiv.style.display = 'block';
+    return;
+  }
+  
+  if (password && password.length < 4) {
+    errorDiv.innerText = 'Пароль должен быть не менее 4 символов';
+    errorDiv.style.display = 'block';
+    return;
+  }
+  
+  try {
+    const url = currentEditingUsername 
+      ? `/api/admin/users/${encodeURIComponent(currentEditingUsername)}`
+      : '/api/admin/users';
+    
+    const method = currentEditingUsername ? 'PUT' : 'POST';
+    
+    const body = {
+      display_name: displayName,
+      role: role
+    };
+    
+    if (password) {
+      body.password = password;
+    }
+    
+    if (role === 'agent') {
+      body.grade = grade;
+    }
+    
+    if (!currentEditingUsername) {
+      body.username = username;
+    }
+    
+    const res = await fetch(url, {
+      method: method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    
+    const data = await res.json();
+    
+    if (!res.ok) {
+      errorDiv.innerText = data.error || 'Ошибка при сохранении пользователя';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    closeModal();
+    showSuccess(data.message || 'Пользователь сохранен');
+    await loadUsers();
+  } catch (e) {
+    errorDiv.innerText = 'Ошибка соединения с сервером';
+    errorDiv.style.display = 'block';
+  }
+}
+
+async function deleteUser(username) {
+  if (!confirm(`Вы уверены, что хотите удалить пользователя "${username}"?`)) {
+    return;
+  }
+  
+  try {
+    const res = await fetch(`/api/admin/users/${encodeURIComponent(username)}`, {
+      method: 'DELETE'
+    });
+    
+    const data = await res.json();
+    
+    if (!res.ok) {
+      showError(data.error || 'Ошибка при удалении пользователя');
+      return;
+    }
+    
+    showSuccess(data.message || 'Пользователь удален');
+    await loadUsers();
+  } catch (e) {
+    showError('Ошибка соединения с сервером');
+  }
+}
+
+function toggleTheme() {
+  const body = document.body;
+  const nowDark = body.classList.toggle("dark");
+  localStorage.setItem("theme", nowDark ? "dark" : "light");
+  updateThemeIcon(nowDark);
+}
+
+function updateThemeIcon(isDark) {
+  const icon = document.getElementById("themeIcon");
+  const text = document.getElementById("themeText");
+  if (icon && text) {
+    icon.textContent = isDark ? "☀️" : "🌙";
+    text.textContent = isDark ? "Светлая" : "Тёмная";
+  }
+}
+
+(function restoreTheme() {
+  const saved = localStorage.getItem("theme");
+  const isDark = saved === "dark";
+  if (isDark) document.body.classList.add("dark");
+  updateThemeIcon(isDark);
+})();
+
+// Закрытие модального окна при клике на overlay
+document.getElementById('userModal').addEventListener('click', (e) => {
+  if (e.target.id === 'userModal') {
+    closeModal();
+  }
+});
+
+// Загрузка данных при открытии страницы
+loadCurrentUser();
+loadUsers();
+</script>
+</body>
+</html>
+

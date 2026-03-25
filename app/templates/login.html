@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Вход — Канбан техподдержки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --text: #111;
+      --card-bg: #ffffff;
+      --input-bg: #ffffff;
+      --input-border: #d1d5db;
+      --label-text: #4b5563;
+      --p-text: #6b7280;
+      --error-bg: #fee2e2;
+      --error-text: #b91c1c;
+      --hint-text: #6b7280;
+      --code-bg: #f3f4f6;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --text: #f9fafb;
+      --card-bg: #1e293b;
+      --input-bg: #0f172a;
+      --input-border: #475569;
+      --label-text: #cbd5e1;
+      --p-text: #9ca3af;
+      --error-bg: #7f1d1d;
+      --error-text: #fca5a5;
+      --hint-text: #94a3b8;
+      --code-bg: #1e293b;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .login-container {
+      position: relative;
+      width: 100%;
+      max-width: 360px;
+    }
+
+    .theme-toggle-login {
+      position: absolute;
+      top: -50px;
+      right: 0;
+      background: var(--card-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle-login:hover {
+      opacity: 0.9;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 24px 22px 20px;
+      box-shadow: 0 20px 40px rgba(15,23,42,0.1);
+      width: 100%;
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    body.dark .card {
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+
+    h1 {
+      margin: 0 0 12px;
+      font-size: 20px;
+    }
+
+    p {
+      margin: 0 0 16px;
+      font-size: 13px;
+      color: var(--p-text);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 10px;
+    }
+
+    .field label {
+      font-size: 12px;
+      margin-bottom: 4px;
+      color: var(--label-text);
+    }
+
+    .field input {
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: none;
+      margin-top: 8px;
+      background: #2563eb;
+      color: #f9fafb;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn:hover {
+      background: #1d4ed8;
+    }
+
+    .error {
+      background: var(--error-bg);
+      color: var(--error-text);
+      border-radius: 8px;
+      padding: 6px 8px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--hint-text);
+      line-height: 1.4;
+    }
+
+    code {
+      background: var(--code-bg);
+      padding: 1px 4px;
+      border-radius: 4px;
+      font-size: 11px;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <button class="theme-toggle-login" onclick="toggleTheme()" title="Переключить тему">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Тёмная</span>
+    </button>
+    <div class="card">
+    <h1>Вход</h1>
+    <p>Введите логин и пароль, чтобы попасть в канбан техподдержки.</p>
+    {% if error %}
+      <div class="error">{{ error }}</div>
+    {% endif %}
+    <form method="post">
+      <div class="field">
+        <label>Логин</label>
+        <input name="username" autocomplete="username" required>
+      </div>
+      <div class="field">
+        <label>Пароль</label>
+        <input name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">Войти</button>
+    </form>
+  </div>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const body = document.body;
+      const nowDark = body.classList.toggle("dark");
+      localStorage.setItem("theme", nowDark ? "dark" : "light");
+      updateThemeIcon(nowDark);
+    }
+
+    function updateThemeIcon(isDark) {
+      const icon = document.getElementById("themeIcon");
+      const text = document.getElementById("themeText");
+      if (icon && text) {
+        icon.textContent = isDark ? "☀️" : "🌙";
+        text.textContent = isDark ? "Светлая" : "Тёмная";
+      }
+    }
+
+    (function restoreTheme() {
+      const saved = localStorage.getItem("theme");
+      const isDark = saved === "dark";
+      if (isDark) document.body.classList.add("dark");
+      updateThemeIcon(isDark);
+    })();
+  </script>
+</body>
+</html>
+

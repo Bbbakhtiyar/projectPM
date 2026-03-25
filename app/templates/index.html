@@ -1,0 +1,3030 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Канбан техподдержки</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+  :root {
+  --bg: #f5f5f7;
+  --text: #111;
+  --card-bg: #ffffff;
+  --column-bg: #f9fafb;
+  --header-bg: #111827;
+  --header-text: #f9fafb;
+  --border: #e5e7eb;
+  --border-light: #d1d5db;
+  --input-bg: #ffffff;
+  --input-border: #d1d5db;
+  --btn-secondary-bg: #e5e7eb;
+  --btn-secondary-text: #111827;
+  --label-text: #4b5563;
+  --ticket-bg: #ffffff;
+  --ticket-border: #e5e7eb;
+  --ticket-meta: #6b7280;
+  --badge-bg: #e5e7eb;
+  --badge-text: #374151;
+  --presence-item-bg: rgba(0,0,0,0.03);
+  --name-text: #111827;
+  --small-text: #6b7280;
+  --error-bg: #fee2e2;
+  --error-text: #b91c1c;
+  --success-bg: #d1fae5;
+  --success-text: #065f46;
+  --modal-overlay: rgba(0, 0, 0, 0.5);
+}
+
+body.dark {
+  --bg: #0f172a;
+  --text: #e5e7eb;
+  --card-bg: #1e293b;
+  --column-bg: #334155;
+  --header-bg: #1e293b;
+  --header-text: #f1f5f9;
+  --border: #475569;
+  --border-light: #64748b;
+  --input-bg: #0f172a;
+  --input-border: #475569;
+  --btn-secondary-bg: #475569;
+  --btn-secondary-text: #f1f5f9;
+  --label-text: #cbd5e1;
+  --ticket-bg: #1e293b;
+  --ticket-border: #475569;
+  --ticket-meta: #94a3b8;
+  --badge-bg: #475569;
+  --badge-text: #cbd5e1;
+  --presence-item-bg: rgba(255,255,255,0.05);
+  --name-text: #e5e7eb;
+  --small-text: #94a3b8;
+  --error-bg: #7f1d1d;
+  --error-text: #fca5a5;
+  --success-bg: #064e3b;
+  --success-text: #6ee7b7;
+  --modal-overlay: rgba(0, 0, 0, 0.7);
+}
+
+body {
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  margin: 0;
+  padding: 0;
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+header {
+  padding: 10px 20px;
+  background: var(--header-bg);
+  color: var(--header-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  transition: background-color 0.3s ease, color 0.3s ease;
+  min-height: 60px;
+}
+
+header h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+header .user {
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+header .user a {
+  color: #9ca3af;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+header .user a:hover {
+  color: #f9fafb;
+  text-decoration: underline;
+}
+
+/* Кнопка переключения темы */
+.theme-toggle {
+  background: transparent;
+  border: 1px solid rgba(255,255,255,0.2);
+  color: var(--header-text);
+  padding: 6px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: rgba(255,255,255,0.1);
+}
+
+/* Панель присутствия */
+.presence-panel {
+  position: relative;
+  display: inline-block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  height: auto !important;
+  min-width: 100px;
+}
+
+.presence-trigger {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 13px;
+  color: var(--header-text) !important;
+  white-space: nowrap;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: auto !important;
+  min-width: 120px;
+  height: auto !important;
+  min-height: 36px;
+}
+
+body.dark .presence-trigger {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.presence-trigger {
+  background: rgba(0, 0, 0, 0.1) !important;
+  border: 1px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+body.dark .presence-trigger {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+.presence-trigger > span {
+  color: var(--header-text) !important;
+  display: inline-block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.presence-trigger .presence-icon {
+  color: var(--header-text) !important;
+  display: flex !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.presence-trigger:hover {
+  background: var(--input-bg);
+  border-color: var(--header-bg);
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.presence-trigger.active {
+  background: var(--input-bg);
+  border-color: var(--header-bg);
+}
+
+.presence-icon {
+  display: flex !important;
+  align-items: center;
+  gap: 4px;
+  color: var(--header-text) !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+  width: auto !important;
+  height: auto !important;
+}
+
+.presence-icon span {
+  color: var(--header-text) !important;
+  font-size: 14px !important;
+  display: inline-block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.presence-count {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  background: rgba(255, 255, 255, 0.2) !important;
+  color: var(--header-text) !important;
+  border-radius: 10px;
+  font-size: 11px !important;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+.presence-dropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 280px;
+  max-width: 400px;
+  max-height: 500px;
+  background: var(--card-bg);
+  border: 1px solid var(--input-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  z-index: 1000;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+
+.presence-dropdown.show {
+  display: flex;
+}
+
+.presence-dropdown-header {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--input-border);
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--name-text);
+  background: var(--presence-item-bg);
+}
+
+.presence-dropdown-content {
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.presence-group {
+  margin-bottom: 8px;
+}
+
+.presence-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--small-text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 6px 8px;
+  margin-bottom: 4px;
+}
+
+.presence-group-items {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+
+.presence-item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+  background: var(--presence-item-bg);
+  border-radius: 12px;
+  white-space: nowrap;
+  font-size: 12px;
+  position: relative;
+  cursor: help;
+  border: 2px solid transparent;
+  transition: all 0.2s ease;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+}
+
+.presence-item:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+}
+
+.presence-item.status-available {
+  border-color: rgba(52, 211, 153, 0.3);
+  background: linear-gradient(135deg, var(--presence-item-bg) 0%, rgba(52, 211, 153, 0.05) 100%);
+}
+
+.presence-item.status-busy {
+  border-color: rgba(245, 158, 11, 0.3);
+  background: linear-gradient(135deg, var(--presence-item-bg) 0%, rgba(245, 158, 11, 0.05) 100%);
+}
+
+.presence-item.status-offline {
+  opacity: 0.6;
+}
+
+.presence-item-tooltip {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  margin-bottom: 8px;
+  padding: 8px 12px;
+  background: var(--header-bg);
+  color: var(--header-text);
+  border-radius: 6px;
+  font-size: 11px;
+  white-space: normal;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+  z-index: 1000;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  min-width: 120px;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.presence-item-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-top-color: var(--header-bg);
+}
+
+.presence-item:hover .presence-item-tooltip {
+  opacity: 1;
+}
+
+.presence-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+  font-size: 13px;
+  color: white;
+  flex-shrink: 0;
+  position: relative;
+  border: 2px solid;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.presence-avatar.status-available {
+  background: linear-gradient(135deg, #34d399 0%, #10b981 100%);
+  border-color: #34d399;
+}
+
+.presence-avatar.status-available::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  background: #34d399;
+  border-radius: 50%;
+  border: 2px solid var(--presence-item-bg);
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.3);
+  animation: pulse 2s infinite;
+}
+
+.presence-avatar.status-busy {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  border-color: #f59e0b;
+}
+
+.presence-avatar.status-busy::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  width: 10px;
+  height: 10px;
+  background: #f59e0b;
+  border-radius: 50%;
+  border: 2px solid var(--presence-item-bg);
+  box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.3);
+}
+
+.presence-avatar.status-offline {
+  background: linear-gradient(135deg, #9ca3af 0%, #6b7280 100%);
+  border-color: #9ca3af;
+  opacity: 0.6;
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(0.95);
+  }
+}
+
+.presence-name {
+  font-weight: 500;
+  color: var(--name-text);
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.presence-grade {
+  font-size: 10px;
+  color: var(--small-text);
+  opacity: 0.8;
+  margin-left: 4px;
+}
+
+.name {
+  font-size: 12px;
+  color: var(--header-text);
+  white-space: nowrap;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+main {
+  padding: 15px;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 16px;
+  align-items: flex-start;
+}
+
+.card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 12px 14px;
+  box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+
+body.dark .card {
+  box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+}
+
+.card h2 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 8px;
+}
+
+.field label {
+  font-size: 12px;
+  margin-bottom: 3px;
+  color: var(--label-text);
+}
+
+.field input,
+.field textarea,
+.field select {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--input-border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 60px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-primary {
+  background: #2563eb;
+  color: white;
+}
+
+.btn-primary:hover {
+  background: #1d4ed8;
+}
+
+.btn-secondary {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+}
+
+.btn-secondary:hover {
+  opacity: 0.9;
+}
+
+.board {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 10px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.board::-webkit-scrollbar {
+  height: 8px;
+}
+
+.board::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.board::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+
+.board::-webkit-scrollbar-thumb:hover {
+  background: var(--border-light);
+}
+
+.column {
+  background: var(--column-bg);
+  border-radius: 12px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  min-height: 400px;
+  max-height: calc(100vh - 250px);
+  min-width: 200px;
+  max-width: 300px;
+  width: 250px;
+  flex-shrink: 0;
+  transition: background-color 0.3s ease, border-color 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.column h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  line-height: 1.4;
+  min-height: 40px;
+  white-space: normal;
+}
+
+.column h3 span {
+  flex-shrink: 0;
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.column-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  padding-right: 4px;
+}
+
+.column-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.column-content::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.column-content::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+
+.column-content::-webkit-scrollbar-thumb:hover {
+  background: var(--border-light);
+}
+
+.ticket {
+  background: var(--ticket-bg);
+  border-radius: 10px;
+  padding: 8px 9px;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.04);
+  margin-bottom: 6px;
+  border-left: 3px solid var(--ticket-border);
+  font-size: 12px;
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.ticket:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+}
+
+body.dark .ticket:hover {
+  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+}
+
+body.dark .ticket {
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+}
+
+.ticket.high {
+  border-left-color: #ef4444;
+}
+
+.ticket-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.ticket-title {
+  font-weight: 600;
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 120px;
+}
+
+.badge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: var(--badge-bg);
+  color: var(--badge-text);
+}
+
+.badge-priority-high {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+body.dark .badge-priority-high {
+  background: #7f1d1d;
+  color: #fca5a5;
+}
+
+.ticket-meta {
+  font-size: 11px;
+  color: var(--ticket-meta);
+  margin-bottom: 4px;
+}
+
+.ticket-actions {
+  margin-top: 4px;
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px;
+  pointer-events: auto;
+}
+
+.ticket-actions button {
+  pointer-events: auto;
+  flex-shrink: 1;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+}
+
+.btn-escalate {
+  background: #f59e0b !important;
+  color: #fff !important;
+}
+
+.small {
+  font-size: 11px;
+  color: var(--small-text);
+}
+    
+/* Модальное окно для смены пароля */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: var(--modal-overlay);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s ease;
+}
+
+.modal-overlay.show {
+  display: flex;
+}
+
+.modal {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 24px;
+  width: 90%;
+  max-width: 400px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+  transition: background-color 0.3s ease;
+}
+
+.modal-large {
+  max-width: 600px;
+}
+
+.modal h2 {
+  margin: 0 0 16px;
+  font-size: 18px;
+}
+
+.modal .field {
+  margin-bottom: 12px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.error-message {
+  background: var(--error-bg);
+  color: var(--error-text);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+
+.success-message {
+  background: var(--success-bg);
+  color: var(--success-text);
+  padding: 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 12px;
+  display: none;
+}
+    
+    @media (max-width:960px) {
+      .layout { grid-template-columns:1fr; }
+      .board { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Канбан техподдержки</h1>
+  <div class="user">
+    <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+  <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+    <span id="themeIcon">🌙</span>
+    <span id="themeText">Тёмная</span>
+  </button>
+  <div class="presence-panel" id="presencePanel">
+    <div class="presence-trigger" id="presenceTrigger" onclick="togglePresenceDropdown()">
+      <div class="presence-icon">
+        <span>👥</span>
+        <span class="presence-count" id="presenceCount">0</span>
+      </div>
+      <span>Онлайн</span>
+      <span style="font-size: 10px; opacity: 0.7;">▼</span>
+    </div>
+    <div class="presence-dropdown" id="presenceDropdown">
+      <div class="presence-dropdown-header">Сотрудники онлайн</div>
+      <div class="presence-dropdown-content" id="presenceDropdownContent"></div>
+    </div>
+  </div>
+    <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;">
+      <div style="white-space:nowrap;">Текущий: <strong id="currentUserLabel"></strong></div>
+    <div style="margin-top:6px; display:flex; gap:6px; align-items:center;flex-wrap:wrap;">
+      <button id="availabilityBtn" class="btn btn-secondary" onclick="toggleAvailability()">Загрузка...</button>
+      <button class="btn btn-secondary" onclick="openChangePasswordModal()" style="font-size:13px; padding:4px 8px;">Сменить пароль</button>
+      <a href="/analytics" style="color:#9ca3af; text-decoration:none; font-size:13px; display:none;" id="analyticsLink">Аналитика</a>
+      <a href="/users" style="color:#9ca3af; text-decoration:none; font-size:13px; display:none;" id="usersLink">Пользователи</a>
+      <a href="/logout" style="color:#9ca3af; text-decoration:none; font-size:13px;">Выйти</a>
+    </div>
+  </div>
+</div>
+  </div>
+</header>
+<main>
+  <div id="transferRequestsContainer" style="display: none; margin-bottom: 16px;"></div>
+  <div class="layout">
+    <div class="card">
+      <h2>Создать задачу (дежурный)</h2>
+      <div class="field">
+        <label>Источник</label>
+        <input id="sourceInput" placeholder="WhatsApp, Telegram, Звонок и т.п.">
+      </div>
+      <div class="field">
+        <label>Клиент</label>
+        <input id="clientInput" placeholder="Имя, ник или ID клиента">
+      </div>
+      <div class="field">
+        <label>Краткое описание</label>
+        <textarea id="descriptionInput" placeholder="В чём суть обращения"></textarea>
+      </div>
+      <div class="field">
+        <label>Приоритет</label>
+        <select id="priorityInput">
+          <option value="normal">Обычный</option>
+          <option value="high">Срочно</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" onclick="createTicket()">Создать</button>
+      <p class="small" style="margin-top:6px;">
+        После создания задача появится в колонке «Новые» и через 10 минут,
+        если её никто не возьмёт, она упадёт на сотрудника с минимальным количеством задач.
+      </p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h2 style="margin:0;">Задачи</h2>
+        <button class="btn btn-secondary" onclick="refreshTickets()">Обновить</button>
+      </div>
+      <div class="board">
+        <div class="column" id="colNew">
+          <h3>Новые <span id="countNew"></span></h3>
+        </div>
+        <div class="column" id="colActive">
+          <h3>Активно <span id="countActive"></span></h3>
+        </div>
+        <div class="column" id="colWaitingClient">
+          <h3>Ожидание клиента <span id="countWaitingClient"></span></h3>
+        </div>
+        <div class="column" id="colWaitingSenior">
+          <h3>Ожидание старшего <span id="countWaitingSenior"></span></h3>
+        </div>
+        <div class="column" id="colWaitingExpert">
+          <h3>Ожидание эксперта <span id="countWaitingExpert"></span></h3>
+        </div>
+        <div class="column" id="colClosed">
+          <h3>
+            Закрытые <span id="countClosed"></span>
+            <div style="margin-left: 10px; font-size: 11px; font-weight: normal; display: flex; flex-direction: column; gap: 4px;">
+              <select id="closedFilterEmployee" onchange="refreshTickets()" style="padding: 4px 6px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); width: 100%;">
+                <option value="">Все</option>
+                <option value="__my__">Только мои</option>
+              </select>
+            </div>
+          </h3>
+        </div>
+      </div>
+      <p class="small" style="margin-top:8px;">
+        Доска обновляется автоматически каждые 10 секунд.
+      </p>
+    </div>
+  </div>
+</main>
+
+<script>
+let presenceList = [];
+  let currentUser = null;
+  let currentUserRole = null;
+  let currentUserGrade = null;
+  let refreshTimer = null;
+  let presenceTimer = null;
+  let heartbeatTimer = null;
+
+  async function loadCurrentUser() {
+    
+    const res = await fetch('/api/me');
+    if (res.status === 401) {
+      window.location.href = '/login';
+      return;
+    }
+    const data = await res.json();
+    currentUser = data.display_name || data.username;
+    currentUserRole = data.role || null;
+    currentUserGrade = data.grade || null;
+    
+    
+    document.getElementById('currentUserLabel').innerText = currentUser;
+    
+    // Показываем ссылки для администраторов
+    if (currentUserRole === 'admin') {
+      document.getElementById('analyticsLink').style.display = 'inline';
+      document.getElementById('usersLink').style.display = 'inline';
+    }
+    
+    // Инициализируем кнопку availability сразу после загрузки пользователя
+    renderAvailabilityButton();
+    
+  }
+
+  async function createTicket() {
+    
+    const source = document.getElementById('sourceInput').value.trim();
+    const client = document.getElementById('clientInput').value.trim();
+    const description = document.getElementById('descriptionInput').value.trim();
+    const priority = document.getElementById('priorityInput').value;
+
+
+    if (!description) {
+      alert('Нужно хотя бы кратко описать задачу');
+      return;
+    }
+
+    const body = { source, client, description, priority };
+
+
+    const res = await fetch('/api/tickets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Ошибка при создании задачи');
+      return;
+    }
+
+    const result = await res.json();
+
+    document.getElementById('descriptionInput').value = '';
+    refreshTickets();
+    
+  }
+
+  async function refreshTickets() {
+    // Сохраняем позиции прокрутки всех колонок перед обновлением
+    const scrollPositions = {};
+    const columns = ['colNew', 'colActive', 'colWaitingClient', 'colWaitingSenior', 'colWaitingExpert', 'colClosed'];
+    columns.forEach(colId => {
+      const col = document.getElementById(colId);
+      if (col) {
+        const content = col.querySelector('.column-content');
+        if (content) {
+          scrollPositions[colId] = content.scrollTop;
+        }
+      }
+    });
+    
+    // Используем XMLHttpRequest вместо fetch для "тихого" запроса без показа индикатора загрузки
+    try {
+      const data = await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        xhr.open('GET', '/api/tickets', true);
+        xhr.setRequestHeader('Content-Type', 'application/json');
+        xhr.onload = function() {
+          if (xhr.status === 401) {
+            window.location.href = '/login';
+            reject(new Error('Unauthorized'));
+            return;
+          }
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const jsonData = JSON.parse(xhr.responseText);
+              resolve(jsonData);
+            } catch (e) {
+              reject(e);
+            }
+          } else {
+            reject(new Error('Request failed'));
+          }
+        };
+        xhr.onerror = function() {
+          reject(new Error('Network error'));
+        };
+        xhr.send();
+      });
+      
+      await renderBoard(data, scrollPositions);
+    } catch (error) {
+      console.error('Ошибка загрузки задач:', error);
+      // Не показываем ошибку пользователю при автоматическом обновлении
+    }
+  }
+
+  async function renderBoard(data, scrollPositions = {}) {
+    
+    const colNew = document.getElementById('colNew');
+    const colActive = document.getElementById('colActive');
+    const colWaitingClient = document.getElementById('colWaitingClient');
+    const colWaitingSenior = document.getElementById('colWaitingSenior');
+    const colWaitingExpert = document.getElementById('colWaitingExpert');
+    const colClosed = document.getElementById('colClosed');
+
+    const closedFilterValue = document.getElementById('closedFilterEmployee')?.value || '';
+
+    // Сохраняем содержимое колонок перед обновлением, чтобы избежать моргания
+    const colNewContent = colNew.querySelector('.column-content');
+    const colActiveContent = colActive.querySelector('.column-content');
+    const colWaitingClientContent = colWaitingClient.querySelector('.column-content');
+    const colWaitingSeniorContent = colWaitingSenior.querySelector('.column-content');
+    const colWaitingExpertContent = colWaitingExpert.querySelector('.column-content');
+    const colClosedContent = colClosed.querySelector('.column-content');
+
+    // Обновляем только заголовки, не трогая содержимое
+    const colNewHeader = colNew.querySelector('h3');
+    if (colNewHeader) colNewHeader.innerHTML = 'Новые <span id="countNew"></span>';
+    const colActiveHeader = colActive.querySelector('h3');
+    if (colActiveHeader) colActiveHeader.innerHTML = 'Активно <span id="countActive"></span>';
+    const colWaitingClientHeader = colWaitingClient.querySelector('h3');
+    if (colWaitingClientHeader) colWaitingClientHeader.innerHTML = 'Ожидание клиента <span id="countWaitingClient"></span>';
+    const colWaitingSeniorHeader = colWaitingSenior.querySelector('h3');
+    if (colWaitingSeniorHeader) colWaitingSeniorHeader.innerHTML = 'Ожидание старшего <span id="countWaitingSenior"></span>';
+    const colWaitingExpertHeader = colWaitingExpert.querySelector('h3');
+    if (colWaitingExpertHeader) colWaitingExpertHeader.innerHTML = 'Ожидание эксперта <span id="countWaitingExpert"></span>';
+    
+    // Восстанавливаем селект после очистки - сначала загружаем список сотрудников
+    const closedFilterSelect = await buildClosedFilterSelect(closedFilterValue);
+    const colClosedHeader = colClosed.querySelector('h3');
+    if (colClosedHeader) {
+      colClosedHeader.innerHTML = `Закрытые <span id="countClosed"></span><div style="margin-left: 10px; font-size: 11px; font-weight: normal; display: flex; flex-direction: column; gap: 4px;">${closedFilterSelect}</div>`;
+    }
+    
+    // Создаём временные контейнеры для нового контента, чтобы избежать моргания
+    const tempNewContent = document.createElement('div');
+    tempNewContent.className = 'column-content';
+    const tempActiveContent = document.createElement('div');
+    tempActiveContent.className = 'column-content';
+    const tempWaitingClientContent = document.createElement('div');
+    tempWaitingClientContent.className = 'column-content';
+    const tempWaitingSeniorContent = document.createElement('div');
+    tempWaitingSeniorContent.className = 'column-content';
+    const tempWaitingExpertContent = document.createElement('div');
+    tempWaitingExpertContent.className = 'column-content';
+    const tempClosedContent = document.createElement('div');
+    tempClosedContent.className = 'column-content';
+
+    let countNew = 0;
+    let countActive = 0;
+    let countWaitingClient = 0;
+    let countWaitingSenior = 0;
+    let countWaitingExpert = 0;
+    let countClosed = 0;
+
+    data.forEach(t => {
+      const el = document.createElement('div');
+      el.className = 'ticket' + (t.priority === 'high' ? ' high' : '');
+      el.setAttribute('data-ticket-id', t.id);
+      el.onclick = (e) => {
+        // Не открываем модальное окно, если клик был по кнопке или по области действий
+        if (!e.target.closest('.ticket-actions') && 
+            !e.target.closest('button') && 
+            !e.target.closest('.badge')) {
+          openTicketDetailsModal(t);
+        }
+      };
+      el.innerHTML = `
+        <div class="ticket-header">
+          <div class="ticket-title">#${t.id} ${t.client ? '· ' + escapeHtml(t.client) : ''}</div>
+          <div>
+            <span class="badge ${t.priority === 'high' ? 'badge-priority-high' : ''}">
+              ${t.priority === 'high' ? 'Срочно' : 'Обыч.'}
+            </span>
+          </div>
+        </div>
+        <div class="ticket-meta">
+          ${t.source ? escapeHtml(t.source) + ' · ' : ''}${formatDateTime(t.created_at)}${t.created_by ? ' · Создал: ' + escapeHtml(t.created_by) : ''}
+        </div>
+        <div style="font-size:12px; margin-bottom:4px; max-height: 40px; overflow: hidden; text-overflow: ellipsis;">${escapeHtml(t.description || '')}</div>
+        <div class="ticket-meta">
+          ${t.assigned_to ? 'Исполнитель: ' + escapeHtml(t.assigned_to) : 'Пока никто не взял'}
+          ${t.escalation_status === 'escalated' ? ' <span style="color: #f59e0b; font-weight: 600;">[Эскалировано' + (t.escalated_by ? ': ' + escapeHtml(t.escalated_by) : '') + (t.escalated_at ? ' · ' + formatDateTime(t.escalated_at) : '') + ']</span>' : ''}
+        </div>
+      `;
+
+      const actions = document.createElement('div');
+      actions.className = 'ticket-actions';
+
+      if (t.status === 'new') {
+        if (currentUserRole === 'admin') {
+          // Для администратора показываем кнопку "Выдать"
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.innerText = 'Выдать';
+          btn.onclick = () => openAssignModal(t.id);
+          actions.appendChild(btn);
+        } else {
+          // Для обычных сотрудников - кнопка "Взять себе"
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.innerText = 'Взять себе';
+          btn.onclick = () => takeTicket(t.id);
+          actions.appendChild(btn);
+        }
+        el.appendChild(actions);
+        tempNewContent.appendChild(el);
+        countNew++;
+      } else if (t.status === 'in_progress') {
+        // Определяем, в какую колонку поместить задачу на основе work_status
+        let targetColumn = colActive; // по умолчанию - активно
+        let shouldIncrement = false;
+        
+        const workStatus = t.work_status || 'active'; // по умолчанию active
+        
+        if (workStatus === 'waiting_client') {
+          targetColumn = colWaitingClient;
+          countWaitingClient++;
+          shouldIncrement = true;
+        } else if (workStatus === 'waiting_senior') {
+          targetColumn = colWaitingSenior;
+          countWaitingSenior++;
+          shouldIncrement = true;
+        } else if (workStatus === 'waiting_expert') {
+          targetColumn = colWaitingExpert;
+          countWaitingExpert++;
+          shouldIncrement = true;
+        } else {
+          // workStatus === 'active' или отсутствует - всегда в колонке "Активно"
+          targetColumn = colActive;
+          countActive++;
+          shouldIncrement = true;
+        }
+        
+        // Эскалированные задачи автоматически попадают в нужную колонку на основе work_status
+        // (устанавливается в API при эскалации: waiting_senior или waiting_expert)
+        
+        // Для владельца задачи показываем кнопки "Передать", "Эскалировать" и "Закрыть"
+        // Для администратора показываем те же кнопки для всех задач
+        if (t.assigned_to === currentUser || currentUserRole === 'admin') {
+          // Обычная логика для владельца задачи
+          if (t.assigned_to === currentUser) {
+            const transferBtn = document.createElement('button');
+            transferBtn.className = 'btn btn-secondary';
+            transferBtn.innerText = 'Передать';
+            transferBtn.onclick = () => openTransferModal(t.id);
+            actions.appendChild(transferBtn);
+            
+            // Кнопка эскалации:
+            // - для специалистов: если задача не эскалирована
+            // - для старших специалистов: всегда (чтобы могли эскалировать на эксперта)
+            if ((currentUserGrade === 'specialist' && t.escalation_status !== 'escalated') ||
+                (currentUserGrade === 'senior_specialist')) {
+              const escalateBtn = document.createElement('button');
+              escalateBtn.className = 'btn btn-secondary btn-escalate';
+              escalateBtn.innerText = 'Эскалировать';
+              escalateBtn.onclick = () => openEscalateModal(t.id);
+              actions.appendChild(escalateBtn);
+            }
+          } else if (currentUserRole === 'admin') {
+            // Администратор может принудительно передавать любые задачи
+            const transferBtn = document.createElement('button');
+            transferBtn.className = 'btn btn-secondary';
+            transferBtn.innerText = 'Передать';
+            transferBtn.onclick = () => openForceTransferModal(t.id);
+            actions.appendChild(transferBtn);
+          }
+          
+          const btn = document.createElement('button');
+          btn.className = 'btn btn-primary';
+          btn.innerText = 'Закрыть';
+          btn.onclick = () => closeTicket(t.id);
+          actions.appendChild(btn);
+          el.appendChild(actions);
+        }
+        // Определяем, в какой временный контейнер добавить задачу
+        if (targetColumn === colActive) {
+          tempActiveContent.appendChild(el);
+        } else if (targetColumn === colWaitingClient) {
+          tempWaitingClientContent.appendChild(el);
+        } else if (targetColumn === colWaitingSenior) {
+          tempWaitingSeniorContent.appendChild(el);
+        } else if (targetColumn === colWaitingExpert) {
+          tempWaitingExpertContent.appendChild(el);
+        }
+      } else if (t.status === 'closed') {
+        // Фильтруем закрытые задачи по выбранному сотруднику
+        const closedFilterValue = document.getElementById('closedFilterEmployee')?.value || '';
+        let shouldShow = true;
+        
+        if (closedFilterValue === '__my__') {
+          // Только мои
+          shouldShow = t.closed_by === currentUser;
+        } else if (closedFilterValue && closedFilterValue !== '') {
+          // Конкретный сотрудник
+          shouldShow = t.closed_by === closedFilterValue;
+        }
+        
+        if (shouldShow) {
+          const closedInfo = document.createElement('div');
+          closedInfo.className = 'ticket-meta';
+          closedInfo.innerText = 'Закрыто: ' + formatDateTime(t.closed_at) + (t.closed_by ? ' (' + escapeHtml(t.closed_by) + ')' : '');
+          el.appendChild(closedInfo);
+          tempClosedContent.appendChild(el);
+          countClosed++;
+        }
+      }
+    });
+
+    document.getElementById('countNew').innerText = countNew ? countNew : '';
+    document.getElementById('countActive').innerText = countActive ? countActive : '';
+    document.getElementById('countWaitingClient').innerText = countWaitingClient ? countWaitingClient : '';
+    document.getElementById('countWaitingSenior').innerText = countWaitingSenior ? countWaitingSenior : '';
+    document.getElementById('countWaitingExpert').innerText = countWaitingExpert ? countWaitingExpert : '';
+    document.getElementById('countClosed').innerText = countClosed ? countClosed : '';
+    
+    // Быстро заменяем старый контент на новый, чтобы избежать моргания
+    if (colNewContent) {
+      colNewContent.replaceWith(tempNewContent);
+    } else {
+      colNew.appendChild(tempNewContent);
+    }
+    if (colActiveContent) {
+      colActiveContent.replaceWith(tempActiveContent);
+    } else {
+      colActive.appendChild(tempActiveContent);
+    }
+    if (colWaitingClientContent) {
+      colWaitingClientContent.replaceWith(tempWaitingClientContent);
+    } else {
+      colWaitingClient.appendChild(tempWaitingClientContent);
+    }
+    if (colWaitingSeniorContent) {
+      colWaitingSeniorContent.replaceWith(tempWaitingSeniorContent);
+    } else {
+      colWaitingSenior.appendChild(tempWaitingSeniorContent);
+    }
+    if (colWaitingExpertContent) {
+      colWaitingExpertContent.replaceWith(tempWaitingExpertContent);
+    } else {
+      colWaitingExpert.appendChild(tempWaitingExpertContent);
+    }
+    if (colClosedContent) {
+      colClosedContent.replaceWith(tempClosedContent);
+    } else {
+      colClosed.appendChild(tempClosedContent);
+    }
+    
+    // Восстанавливаем позиции прокрутки после рендеринга
+    if (scrollPositions) {
+      const columns = {
+        'colNew': colNew,
+        'colActive': colActive,
+        'colWaitingClient': colWaitingClient,
+        'colWaitingSenior': colWaitingSenior,
+        'colWaitingExpert': colWaitingExpert,
+        'colClosed': colClosed
+      };
+      
+      // Используем requestAnimationFrame для восстановления прокрутки после того, как DOM обновится
+      requestAnimationFrame(() => {
+        Object.keys(columns).forEach(colId => {
+          if (scrollPositions[colId] !== undefined) {
+            const col = columns[colId];
+            if (col) {
+              const content = col.querySelector('.column-content');
+              if (content) {
+                content.scrollTop = scrollPositions[colId];
+              }
+            }
+          }
+        });
+      });
+    }
+  }
+
+  async function takeTicket(id) {
+    const res = await fetch(`/api/tickets/${id}/take`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Не удалось взять задачу');
+      if (res.status === 401) {
+        window.location.href = '/login';
+      }
+      return;
+    }
+    refreshTickets();
+  }
+
+  async function closeTicket(id) {
+    
+    const res = await fetch(`/api/tickets/${id}/close`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+    });
+    
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Не удалось закрыть задачу');
+      if (res.status === 401) {
+        window.location.href = '/login';
+      }
+      return;
+    }
+    refreshTickets();
+  }
+
+  async function setWorkStatus(id, workStatus) {
+    const res = await fetch(`/api/tickets/${id}/set_work_status`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ work_status: workStatus }),
+    });
+    
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      alert(data.error || 'Не удалось изменить статус работы');
+      if (res.status === 401) {
+        window.location.href = '/login';
+      }
+      return;
+    }
+    refreshTickets();
+  }
+
+  function escapeHtml(text) {
+    if (!text) return '';
+    return text
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatDateTime(str) {
+    if (!str) return '';
+    try {
+      const d = new Date(str);
+      if (isNaN(d.getTime())) return str;
+      // Форматируем время в московском часовом поясе (МСК)
+      return d.toLocaleString('ru-RU', {
+        timeZone: 'Europe/Moscow',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    } catch {
+      return str;
+    }
+  }
+
+  // ---------- PRESENCE (heartbeat + polling) ----------
+  async function sendHeartbeat() {
+    // посылаем POST /api/heartbeat — помечаем пользователя как online
+    try {
+      await fetch('/api/heartbeat', { method: 'POST' });
+    } catch (e) {
+      //ignore
+    }
+  }
+
+  async function loadPresence() {
+    
+    try {
+      const res = await fetch('/api/presence');
+      
+      if (!res.ok) return;
+      const data = await res.json(); // [{username, display_name, online, last_seen}, ...]
+      presenceList = data;
+      
+      // Нормализуем данные: убеждаемся, что online и available - это boolean
+      presenceList = presenceList.map(u => ({
+        ...u,
+        online: u.online === true || u.online === 1 || u.online === 'true',
+        available: u.available === true || u.available === 1 || u.available === 'true' || u.available === undefined || u.available === null
+      }));
+      
+      renderPresence(presenceList);
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  function togglePresenceDropdown() {
+    const dropdown = document.getElementById('presenceDropdown');
+    const trigger = document.getElementById('presenceTrigger');
+    if (dropdown && trigger) {
+      dropdown.classList.toggle('show');
+      trigger.classList.toggle('active');
+    }
+  }
+
+  // Закрываем dropdown при клике вне его
+  document.addEventListener('click', (e) => {
+    const panel = document.getElementById('presencePanel');
+    const dropdown = document.getElementById('presenceDropdown');
+    const trigger = document.getElementById('presenceTrigger');
+    if (panel && dropdown && trigger && !panel.contains(e.target)) {
+      dropdown.classList.remove('show');
+      trigger.classList.remove('active');
+    }
+  });
+
+  function renderPresence(list) {
+    
+    const countEl = document.getElementById('presenceCount');
+    const contentEl = document.getElementById('presenceDropdownContent');
+    if (!countEl || !contentEl) return;
+    
+    // Фильтруем онлайн пользователей
+    // Важно: проверяем, что u.online существует и равен true (или нормализован к true)
+    let onlineUsers = list.filter(u => {
+      if (!u || !u.display_name) return false;
+      // Проверяем online как boolean, число или строку
+      const isOnline = u.online === true || u.online === 1 || u.online === 'true';
+      return isOnline;
+    });
+    
+    // Убеждаемся, что текущий пользователь всегда в списке, если он должен быть онлайн
+    const currentUserInList = onlineUsers.find(x => x && x.display_name === currentUser);
+    
+    if (!currentUserInList && currentUser) {
+      const gradeDisplayMap = {
+        'trainee': 'Стажер',
+        'specialist': 'Специалист',
+        'senior_specialist': 'Старший специалист',
+        'expert': 'Эксперт'
+      };
+      const gradeDisplay = currentUserGrade ? gradeDisplayMap[currentUserGrade] : null;
+      
+      onlineUsers.push({
+        display_name: currentUser,
+        online: true,
+        available: currentAvailable,
+        grade_display: gradeDisplay
+      });
+    }
+    
+    // Обновляем счетчик
+    countEl.textContent = onlineUsers.length;
+    
+    // Очищаем содержимое
+    contentEl.innerHTML = '';
+    
+    if (onlineUsers.length === 0) {
+      const emptyMsg = document.createElement('div');
+      emptyMsg.style.padding = '16px';
+      emptyMsg.style.textAlign = 'center';
+      emptyMsg.style.color = 'var(--small-text)';
+      emptyMsg.textContent = 'Нет сотрудников онлайн';
+      contentEl.appendChild(emptyMsg);
+      
+      const cur = list.find(x => x.display_name === currentUser);
+      if (cur) {
+        currentAvailable = cur.available;
+        localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+        renderAvailabilityButton();
+      }
+      return;
+    }
+    
+    // Группируем пользователей по статусу
+    // onlineUsers уже содержит только онлайн пользователей, но проверяем еще раз для надежности
+    const available = [];
+    const busy = [];
+    
+    onlineUsers.forEach(u => {
+      const isOnline = u.online === true || u.online === 1 || u.online === 'true';
+      if (!isOnline) return; // Пропускаем если не онлайн
+      
+      // Проверяем available: если undefined, null или отсутствует - считаем доступным (по умолчанию)
+      // Если явно false, 0 или 'false' - считаем недоступным
+      let isAvailable;
+      if (u.available === undefined || u.available === null) {
+        isAvailable = true; // По умолчанию доступен
+      } else {
+        isAvailable = u.available === true || u.available === 1 || u.available === 'true';
+      }
+      
+      if (isAvailable) {
+        available.push(u);
+      } else {
+        busy.push(u);
+      }
+    });
+    
+    // Сортируем каждую группу по имени для правильного отображения
+    available.sort((a, b) => a.display_name.localeCompare(b.display_name, 'ru'));
+    busy.sort((a, b) => a.display_name.localeCompare(b.display_name, 'ru'));
+    
+    // Функция для получения инициалов
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length >= 2) {
+        return (parts[0][0] + parts[1][0]).toUpperCase();
+      }
+      return name.substring(0, 2).toUpperCase();
+    }
+    
+    // Функция для создания элемента пользователя
+    function createUserItem(u, statusClass, avatarStatusClass) {
+      const item = document.createElement('div');
+      item.className = `presence-item ${statusClass}`;
+      
+      const avatar = document.createElement('div');
+      avatar.className = `presence-avatar ${avatarStatusClass}`;
+      avatar.innerText = getInitials(u.display_name);
+      item.appendChild(avatar);
+      
+      const nameContainer = document.createElement('div');
+      nameContainer.style.display = 'flex';
+      nameContainer.style.flexDirection = 'column';
+      nameContainer.style.gap = '2px';
+      nameContainer.style.minWidth = '0';
+      nameContainer.style.flex = '1';
+      
+      const name = document.createElement('span');
+      name.className = 'presence-name';
+      name.innerText = u.display_name;
+      nameContainer.appendChild(name);
+      
+      if (u.grade_display) {
+        const grade = document.createElement('span');
+        grade.className = 'presence-grade';
+        grade.innerText = u.grade_display;
+        nameContainer.appendChild(grade);
+      }
+      
+      item.appendChild(nameContainer);
+      
+      // Tooltip
+      const tooltip = document.createElement('div');
+      tooltip.className = 'presence-item-tooltip';
+      let statusText = '';
+      if (u.online && u.available) {
+        statusText = '🟢 Онлайн, доступен';
+      } else if (u.online && !u.available) {
+        statusText = '🟡 Онлайн, не доступен';
+      } else {
+        statusText = '⚪ Офлайн';
+      }
+      const tooltipName = document.createElement('div');
+      tooltipName.style.fontWeight = '600';
+      tooltipName.style.marginBottom = '4px';
+      tooltipName.innerText = u.display_name + (u.grade_display ? ` (${u.grade_display})` : '');
+      const tooltipStatus = document.createElement('div');
+      tooltipStatus.style.fontSize = '10px';
+      tooltipStatus.style.opacity = '0.9';
+      tooltipStatus.innerText = statusText;
+      tooltip.appendChild(tooltipName);
+      tooltip.appendChild(tooltipStatus);
+      item.appendChild(tooltip);
+      
+      return item;
+    }
+    
+    // Группа "Доступны"
+    if (available.length > 0) {
+      const group = document.createElement('div');
+      group.className = 'presence-group';
+      
+      const title = document.createElement('div');
+      title.className = 'presence-group-title';
+      title.textContent = `🟢 Доступны (${available.length})`;
+      group.appendChild(title);
+      
+      const items = document.createElement('div');
+      items.className = 'presence-group-items';
+      available.forEach(u => {
+        items.appendChild(createUserItem(u, 'status-available', 'status-available'));
+      });
+      group.appendChild(items);
+      contentEl.appendChild(group);
+    }
+    
+    // Группа "Недоступны"
+    if (busy.length > 0) {
+      const group = document.createElement('div');
+      group.className = 'presence-group';
+      
+      const title = document.createElement('div');
+      title.className = 'presence-group-title';
+      title.textContent = `🟡 Недоступны (${busy.length})`;
+      group.appendChild(title);
+      
+      const items = document.createElement('div');
+      items.className = 'presence-group-items';
+      busy.forEach(u => {
+        items.appendChild(createUserItem(u, 'status-busy', 'status-busy'));
+      });
+      group.appendChild(items);
+      contentEl.appendChild(group);
+    }
+
+    const cur = list.find(x => x.display_name === currentUser) || 
+                (currentUserInList ? currentUserInList : null);
+    if (cur) {
+      currentAvailable = cur.available;
+      localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+      renderAvailabilityButton();
+    } else if (currentUser && !currentUserInList) {
+      localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+      renderAvailabilityButton();
+    }
+  }
+  // Загружаем сохраненный статус availability из localStorage
+  let currentAvailable = localStorage.getItem('availability') === 'true' || 
+                         localStorage.getItem('availability') === null; // по умолчанию true
+
+async function setAvailability(flag) {
+  try {
+    const res = await fetch('/api/availability', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({available: !!flag})
+    });
+    if (!res.ok) {
+      console.error('Не удалось установить availability');
+      return;
+    }
+    const data = await res.json();
+    currentAvailable = !!data.available;
+    
+    // Сохраняем статус в localStorage
+    localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+    
+    renderAvailabilityButton();
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+function renderAvailabilityButton() {
+  const btn = document.getElementById('availabilityBtn');
+  if (!btn) return;
+  if (currentAvailable) {
+    btn.innerText = 'Тут';
+    btn.style.background = '#10b981'; // green
+    btn.style.color = '#fff';
+  } else {
+    btn.innerText = 'Не тут';
+    btn.style.background = '#f59e0b'; // yellow
+    btn.style.color = '#fff';
+  }
+}
+
+async function toggleAvailability() {
+  
+  // Мгновенно меняем локальное состояние
+  currentAvailable = !currentAvailable;
+  
+  
+  // Сохраняем статус в localStorage
+  localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+  
+  renderAvailabilityButton();
+
+  // Мгновенно меняем индикатор в панели сотрудников
+  const me = presenceList.find(p => p.display_name === currentUser);
+  if (me) {
+    me.available = currentAvailable;
+    me.online = true; // на всякий случай
+    renderPresence(presenceList);
+  }
+
+  // Параллельно отправляем запрос на сервер
+  try {
+    
+    await fetch('/api/availability', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ available: currentAvailable })
+    });
+    
+  } catch (e) {
+    console.error("Ошибка:", e);
+  }
+}
+
+  function startPresenceLoops() {
+    // сразу отправляем heartbeat
+    sendHeartbeat();
+    
+    // Загружаем presence с небольшой задержкой, чтобы heartbeat успел обработаться
+    setTimeout(() => {
+      loadPresence();
+    }, 500);
+
+    // heartbeat каждые 15 секунд
+    heartbeatTimer = setInterval(sendHeartbeat, 15000);
+    // загрузка списка присутствия каждые 10 секунд
+    presenceTimer = setInterval(loadPresence, 10000);
+  }
+
+  function startRefreshLoop() {
+    if (refreshTimer) clearInterval(refreshTimer);
+    refreshTimer = setInterval(() => {
+      refreshTickets();
+      checkTransferRequests(); // Проверяем запросы на передачу
+    }, 10000);
+  }
+  
+  function startTransferRequestsLoop() {
+    // Проверяем запросы на передачу каждые 5 секунд
+    setInterval(checkTransferRequests, 5000);
+  }
+  
+  function toggleTheme() {
+    const body = document.body;
+    const nowDark = body.classList.toggle("dark");
+    localStorage.setItem("theme", nowDark ? "dark" : "light");
+    updateThemeIcon(nowDark);
+  }
+
+  function updateThemeIcon(isDark) {
+    const icon = document.getElementById("themeIcon");
+    const text = document.getElementById("themeText");
+    if (icon && text) {
+      icon.textContent = isDark ? "☀️" : "🌙";
+      text.textContent = isDark ? "Светлая" : "Тёмная";
+    }
+  }
+
+  (function restoreTheme() {
+    const saved = localStorage.getItem("theme");
+    const isDark = saved === "dark";
+    if (isDark) document.body.classList.add("dark");
+    updateThemeIcon(isDark);
+  })();
+
+  async function loadAvailability() {
+    // Загружаем статус availability текущего пользователя
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) return;
+      const data = await res.json();
+      const cur = data.find(x => x.display_name === currentUser);
+      if (cur) {
+        currentAvailable = cur.available;
+        // Сохраняем статус в localStorage
+        localStorage.setItem('availability', currentAvailable ? 'true' : 'false');
+      } else {
+        // Если пользователя нет в списке, используем сохраненный статус
+        const saved = localStorage.getItem('availability');
+        if (saved !== null) {
+          currentAvailable = saved === 'true';
+        }
+      }
+      renderAvailabilityButton();
+    } catch (e) {
+      // Если ошибка, используем сохраненный статус
+      const saved = localStorage.getItem('availability');
+      if (saved !== null) {
+        currentAvailable = saved === 'true';
+        renderAvailabilityButton();
+      }
+    }
+  }
+
+  async function initApp() {
+    await loadCurrentUser();
+    // Загружаем availability сразу после загрузки пользователя
+    await loadAvailability();
+    await refreshTickets();
+    startPresenceLoops();
+    startRefreshLoop();
+    startTransferRequestsLoop();
+    checkTransferRequests(); // Проверяем сразу при загрузке
+  }
+
+  initApp();
+
+  // ---------- СМЕНА ПАРОЛЯ ----------
+  function openChangePasswordModal() {
+    document.getElementById('changePasswordModal').classList.add('show');
+    document.getElementById('changePasswordError').style.display = 'none';
+    document.getElementById('changePasswordSuccess').style.display = 'none';
+    document.getElementById('oldPasswordInput').value = '';
+    document.getElementById('newPasswordInput').value = '';
+    document.getElementById('confirmPasswordInput').value = '';
+  }
+
+  function closeChangePasswordModal() {
+    document.getElementById('changePasswordModal').classList.remove('show');
+  }
+
+  async function submitChangePassword() {
+    const oldPassword = document.getElementById('oldPasswordInput').value;
+    const newPassword = document.getElementById('newPasswordInput').value;
+    const confirmPassword = document.getElementById('confirmPasswordInput').value;
+    const errorDiv = document.getElementById('changePasswordError');
+    const successDiv = document.getElementById('changePasswordSuccess');
+
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+
+    if (!oldPassword || !newPassword || !confirmPassword) {
+      errorDiv.innerText = 'Все поля обязательны для заполнения';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    if (newPassword.length < 4) {
+      errorDiv.innerText = 'Новый пароль должен быть не менее 4 символов';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      errorDiv.innerText = 'Новые пароли не совпадают';
+      errorDiv.style.display = 'block';
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/change_password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          old_password: oldPassword,
+          new_password: newPassword
+        })
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при смене пароля';
+        errorDiv.style.display = 'block';
+        return;
+      }
+
+      successDiv.innerText = 'Пароль успешно изменён';
+      successDiv.style.display = 'block';
+
+      // Очистка полей и закрытие модального окна через 1.5 секунды
+      setTimeout(() => {
+        closeChangePasswordModal();
+      }, 1500);
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  // Закрытие модального окна при клике на overlay
+  document.addEventListener('DOMContentLoaded', () => {
+    const modal = document.getElementById('changePasswordModal');
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+          closeChangePasswordModal();
+        }
+      });
+    }
+    const transferModal = document.getElementById('transferTicketModal');
+    if (transferModal) {
+      transferModal.addEventListener('click', (e) => {
+        if (e.target === transferModal) {
+          closeTransferModal();
+        }
+      });
+    }
+    const assignModal = document.getElementById('assignTicketModal');
+    if (assignModal) {
+      assignModal.addEventListener('click', (e) => {
+        if (e.target === assignModal) {
+          closeAssignModal();
+        }
+      });
+    }
+    const forceTransferModal = document.getElementById('forceTransferTicketModal');
+    if (forceTransferModal) {
+      forceTransferModal.addEventListener('click', (e) => {
+        if (e.target === forceTransferModal) {
+          closeForceTransferModal();
+        }
+      });
+    }
+    const escalateModal = document.getElementById('escalateTicketModal');
+    if (escalateModal) {
+      escalateModal.addEventListener('click', (e) => {
+        if (e.target === escalateModal) {
+          closeEscalateModal();
+        }
+      });
+    }
+    
+    const ticketDetailsModal = document.getElementById('ticketDetailsModal');
+    if (ticketDetailsModal) {
+      ticketDetailsModal.addEventListener('click', (e) => {
+        if (e.target === ticketDetailsModal) {
+          closeTicketDetailsModal();
+        }
+      });
+    }
+  });
+
+  // ---------- ПЕРЕДАЧА ЗАДАЧИ И ВЫДАЧА ЗАДАЧ ----------
+  let currentTransferTicketId = null;
+  let currentAssignTicketId = null;
+
+  async function openAssignModal(ticketId) {
+    currentAssignTicketId = ticketId;
+    const modal = document.getElementById('assignTicketModal');
+    const select = document.getElementById('assignEmployeeSelect');
+    const errorDiv = document.getElementById('assignError');
+    
+    errorDiv.style.display = 'none';
+    
+    // Загружаем список сотрудников (admin уже исключен из /api/presence)
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) return;
+      const data = await res.json();
+      
+      // Получаем display_name сотрудников
+      const employees = data.map(u => u.display_name).sort();
+      
+      select.innerHTML = '<option value="">Выберите сотрудника</option>';
+      employees.forEach(emp => {
+        const option = document.createElement('option');
+        option.value = emp;
+        option.textContent = emp;
+        select.appendChild(option);
+      });
+      
+      modal.classList.add('show');
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  function closeAssignModal() {
+    document.getElementById('assignTicketModal').classList.remove('show');
+    currentAssignTicketId = null;
+  }
+
+  // ---------- ПРИНУДИТЕЛЬНАЯ ПЕРЕДАЧА ЗАДАЧИ (для администратора) ----------
+  let currentForceTransferTicketId = null;
+
+  async function openForceTransferModal(ticketId) {
+    currentForceTransferTicketId = ticketId;
+    const modal = document.getElementById('forceTransferTicketModal');
+    const select = document.getElementById('forceTransferEmployeeSelect');
+    const errorDiv = document.getElementById('forceTransferError');
+    
+    errorDiv.style.display = 'none';
+    
+    // Загружаем список сотрудников (admin уже исключен из /api/presence)
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) return;
+      const data = await res.json();
+      
+      // Получаем display_name сотрудников
+      const employees = data.map(u => u.display_name).sort();
+      
+      select.innerHTML = '<option value="">Выберите сотрудника</option>';
+      employees.forEach(emp => {
+        const option = document.createElement('option');
+        option.value = emp;
+        option.textContent = emp;
+        select.appendChild(option);
+      });
+      
+      modal.classList.add('show');
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  function closeForceTransferModal() {
+    document.getElementById('forceTransferTicketModal').classList.remove('show');
+    currentForceTransferTicketId = null;
+  }
+
+  async function submitForceTransfer() {
+    if (!currentForceTransferTicketId) return;
+    
+    const select = document.getElementById('forceTransferEmployeeSelect');
+    const toEmployee = select.value;
+    const errorDiv = document.getElementById('forceTransferError');
+    
+    errorDiv.style.display = 'none';
+    
+    if (!toEmployee) {
+      errorDiv.innerText = 'Выберите сотрудника для передачи';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    try {
+      const res = await fetch(`/api/tickets/${currentForceTransferTicketId}/force_transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_employee: toEmployee })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при передаче задачи';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      closeForceTransferModal();
+      refreshTickets();
+      alert(`Задача передана ${toEmployee}`);
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  async function submitAssign() {
+    if (!currentAssignTicketId) return;
+    
+    const select = document.getElementById('assignEmployeeSelect');
+    const toEmployee = select.value;
+    const errorDiv = document.getElementById('assignError');
+    
+    errorDiv.style.display = 'none';
+    
+    if (!toEmployee) {
+      errorDiv.innerText = 'Выберите сотрудника для выдачи задачи';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    try {
+      const res = await fetch(`/api/tickets/${currentAssignTicketId}/assign`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_employee: toEmployee })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при выдаче задачи';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      closeAssignModal();
+      refreshTickets();
+      alert(`Задача выдана ${toEmployee}`);
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  async function openTransferModal(ticketId) {
+    currentTransferTicketId = ticketId;
+    const modal = document.getElementById('transferTicketModal');
+    const select = document.getElementById('transferEmployeeSelect');
+    const errorDiv = document.getElementById('transferError');
+    
+    errorDiv.style.display = 'none';
+    
+    // Загружаем список сотрудников
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) return;
+      const data = await res.json();
+      
+      // Фильтруем сотрудников (исключаем текущего пользователя)
+      const employees = data
+        .filter(u => u.display_name !== currentUser)
+        .map(u => u.display_name)
+        .sort();
+      
+      select.innerHTML = '<option value="">Выберите сотрудника</option>';
+      employees.forEach(emp => {
+        const option = document.createElement('option');
+        option.value = emp;
+        option.textContent = emp;
+        select.appendChild(option);
+      });
+      
+      modal.classList.add('show');
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  function closeTransferModal() {
+    document.getElementById('transferTicketModal').classList.remove('show');
+    currentTransferTicketId = null;
+  }
+
+  async function submitTransfer() {
+    if (!currentTransferTicketId) return;
+    
+    const select = document.getElementById('transferEmployeeSelect');
+    const toEmployee = select.value;
+    const errorDiv = document.getElementById('transferError');
+    
+    errorDiv.style.display = 'none';
+    
+    if (!toEmployee) {
+      errorDiv.innerText = 'Выберите сотрудника для передачи';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    try {
+      const res = await fetch(`/api/tickets/${currentTransferTicketId}/transfer`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_employee: toEmployee })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при передаче задачи';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      closeTransferModal();
+      refreshTickets();
+      checkTransferRequests(); // Проверим запросы для получателя
+      alert(`Запрос на передачу отправлен ${toEmployee}`);
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  let transferRequests = [];
+  
+  async function checkTransferRequests() {
+    try {
+      const res = await fetch('/api/tickets/transfer_requests');
+      if (!res.ok) return;
+      transferRequests = await res.json();
+      showTransferRequests();
+    } catch (e) {
+      console.error('Ошибка загрузки запросов на передачу:', e);
+    }
+  }
+
+  function showTransferRequests() {
+    const container = document.getElementById('transferRequestsContainer');
+    if (!container) return;
+    
+    if (transferRequests.length === 0) {
+      container.innerHTML = '';
+      container.style.display = 'none';
+      return;
+    }
+    
+    container.style.display = 'block';
+    let html = '<div style="padding: 12px; background: var(--card-bg); border-radius: 8px; margin-bottom: 12px;">';
+    html += '<div style="font-weight: 600; margin-bottom: 8px; color: var(--text);">📨 Запросы на передачу задач:</div>';
+    
+    transferRequests.forEach(req => {
+      html += `
+        <div style="padding: 8px; margin-bottom: 6px; background: rgba(37, 99, 235, 0.1); border-radius: 6px; border-left: 3px solid #2563eb;">
+          <div style="font-size: 13px; margin-bottom: 4px;">
+            <strong>Задача #${req.ticket_id}</strong> от ${req.from_employee}
+          </div>
+          <div style="font-size: 12px; color: var(--ticket-meta); margin-bottom: 6px;">
+            ${req.ticket.description || 'Без описания'}
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-primary" style="padding: 4px 8px; font-size: 12px;" 
+                    onclick="acceptTransfer(${req.ticket_id})">Принять</button>
+            <button class="btn btn-secondary" style="padding: 4px 8px; font-size: 12px;" 
+                    onclick="rejectTransfer(${req.ticket_id})">Отказать</button>
+          </div>
+        </div>
+      `;
+    });
+    
+    html += '</div>';
+    container.innerHTML = html;
+  }
+
+  async function acceptTransfer(ticketId) {
+    try {
+      const res = await fetch(`/api/tickets/${ticketId}/transfer_accept`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Ошибка при принятии задачи');
+        return;
+      }
+      
+      alert('Задача принята!');
+      refreshTickets();
+      checkTransferRequests();
+    } catch (e) {
+      alert('Ошибка соединения с сервером');
+    }
+  }
+
+  async function rejectTransfer(ticketId) {
+    try {
+      const res = await fetch(`/api/tickets/${ticketId}/transfer_reject`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      });
+      
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Ошибка при отклонении запроса');
+        return;
+      }
+      
+      checkTransferRequests();
+    } catch (e) {
+      alert('Ошибка соединения с сервером');
+    }
+  }
+
+  // ---------- ЭСКАЛАЦИЯ ЗАДАЧИ ----------
+  async function openEscalateModal(ticketId) {
+    currentEscalateTicketId = ticketId;
+    const modal = document.getElementById('escalateTicketModal');
+    const seniorSelect = document.getElementById('escalateSeniorSelect');
+    const expertSelect = document.getElementById('escalateExpertSelect');
+    const seniorField = seniorSelect.closest('.field');
+    const errorDiv = document.getElementById('escalateError');
+    const modalText = modal.querySelector('p');
+    
+    errorDiv.style.display = 'none';
+    
+    // Загружаем список сотрудников для эскалации
+    try {
+      const res = await fetch('/api/employees_for_escalation');
+      if (!res.ok) {
+        errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      const data = await res.json();
+      
+      // Если это старший специалист, скрываем селект старших специалистов
+      if (currentUserGrade === 'senior_specialist') {
+        if (seniorField) seniorField.style.display = 'none';
+        if (modalText) {
+          modalText.innerText = 'Старшие специалисты могут эскалировать задачи только к экспертам';
+        }
+      } else {
+        if (seniorField) seniorField.style.display = 'block';
+        if (modalText) {
+          modalText.innerText = 'Специалисты могут эскалировать задачи только к старшим специалистам или экспертам';
+        }
+      }
+      
+      // Заполняем список старших специалистов
+      seniorSelect.innerHTML = '<option value="">Выберите старшего специалиста</option>';
+      data.senior_specialists.forEach(emp => {
+        const option = document.createElement('option');
+        option.value = emp.display_name;
+        const status = emp.online ? (emp.available ? '🟢' : '🟡') : '⚪';
+        option.textContent = `${status} ${emp.display_name}`;
+        option.disabled = !emp.online;
+        seniorSelect.appendChild(option);
+      });
+      
+      // Заполняем список экспертов
+      expertSelect.innerHTML = '<option value="">Выберите эксперта</option>';
+      data.experts.forEach(emp => {
+        const option = document.createElement('option');
+        option.value = emp.display_name;
+        const status = emp.online ? (emp.available ? '🟢' : '🟡') : '⚪';
+        option.textContent = `${status} ${emp.display_name}`;
+        option.disabled = !emp.online;
+        expertSelect.appendChild(option);
+      });
+      
+      modal.classList.add('show');
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  function closeEscalateModal() {
+    const modal = document.getElementById('escalateTicketModal');
+    const seniorSelect = document.getElementById('escalateSeniorSelect');
+    const seniorField = seniorSelect ? seniorSelect.closest('.field') : null;
+    modal.classList.remove('show');
+    currentEscalateTicketId = null;
+    seniorSelect.value = '';
+    document.getElementById('escalateExpertSelect').value = '';
+    // Восстанавливаем видимость поля старших специалистов
+    if (seniorField) seniorField.style.display = 'block';
+  }
+
+  let currentTicketData = null;
+  let isEditMode = false;
+
+  function openTicketDetailsModal(ticket) {
+    
+    const modal = document.getElementById('ticketDetailsModal');
+    if (!modal) return;
+    
+    currentTicketData = ticket;
+    isEditMode = false;
+    
+    // Заполняем данные
+    document.getElementById('ticketDetailsId').innerText = ticket.id;
+    
+    // Приоритет
+    const priorityBadge = document.getElementById('ticketDetailsPriority');
+    priorityBadge.innerText = ticket.priority === 'high' ? 'Срочно' : 'Обычный';
+    priorityBadge.className = 'badge' + (ticket.priority === 'high' ? ' badge-priority-high' : '');
+    
+    // Приоритет для редактирования
+    const prioritySelect = document.getElementById('ticketDetailsPrioritySelect');
+    prioritySelect.innerText = ticket.priority === 'high' ? 'Срочно' : 'Обычный';
+    const priorityInput = document.getElementById('ticketDetailsPriorityInput');
+    priorityInput.value = ticket.priority || 'normal';
+    
+    // Эскалация
+    const escalationEl = document.getElementById('ticketDetailsEscalation');
+    if (ticket.escalation_status === 'escalated') {
+      escalationEl.style.display = 'inline-block';
+      let escalationText = '[Эскалировано';
+      if (ticket.escalated_by) {
+        escalationText += ': ' + escapeHtml(ticket.escalated_by);
+      }
+      if (ticket.escalated_at) {
+        escalationText += ' · ' + formatDateTime(ticket.escalated_at);
+      }
+      escalationText += ']';
+      escalationEl.innerText = escalationText;
+    } else {
+      escalationEl.style.display = 'none';
+    }
+    
+    // Клиент
+    document.getElementById('ticketDetailsClient').innerText = ticket.client || '—';
+    document.getElementById('ticketDetailsClientInput').value = ticket.client || '';
+    
+    // Источник
+    document.getElementById('ticketDetailsSource').innerText = ticket.source || '—';
+    document.getElementById('ticketDetailsSourceInput').value = ticket.source || '';
+    
+    // Описание
+    document.getElementById('ticketDetailsDescription').innerText = ticket.description || '—';
+    document.getElementById('ticketDetailsDescriptionInput').value = ticket.description || '';
+    
+    // Статус
+    const statusMap = {
+      'new': 'Новая',
+      'in_progress': 'В работе',
+      'closed': 'Закрыта'
+    };
+    document.getElementById('ticketDetailsStatus').innerText = statusMap[ticket.status] || ticket.status || '—';
+    
+    // Исполнитель
+    document.getElementById('ticketDetailsAssigned').innerText = ticket.assigned_to || 'Не назначен';
+    
+    // Даты
+    const createdText = ticket.created_at ? formatDateTime(ticket.created_at) : '—';
+    const createdByText = ticket.created_by ? '<br><span style="font-size: 11px; color: var(--ticket-meta);">Создал: ' + escapeHtml(ticket.created_by) + '</span>' : '';
+    document.getElementById('ticketDetailsCreated').innerHTML = createdText + createdByText;
+    document.getElementById('ticketDetailsAssignedAt').innerText = ticket.assigned_at ? formatDateTime(ticket.assigned_at) : '—';
+    
+    // Закрытие
+    const closedContainer = document.getElementById('ticketDetailsClosedContainer');
+    const closedEl = document.getElementById('ticketDetailsClosed');
+    if (ticket.status === 'closed' && ticket.closed_at) {
+      closedContainer.style.display = 'block';
+      closedEl.innerHTML = formatDateTime(ticket.closed_at) + (ticket.closed_by ? '<br><span style="font-size: 11px; color: var(--ticket-meta);">Закрыл: ' + escapeHtml(ticket.closed_by) + '</span>' : '');
+    } else {
+      closedContainer.style.display = 'none';
+    }
+    
+    // Информация о решении стажера - показываем всем, если задача закрыта и есть сохранённый выбор
+    const traineeInfoContainer = document.getElementById('ticketDetailsTraineeResolutionInfoContainer');
+    const traineeInfoEl = document.getElementById('ticketDetailsTraineeResolutionInfo');
+    if (ticket.status === 'closed' && ticket.trainee_resolution_type) {
+      traineeInfoContainer.style.display = 'block';
+      let resolutionText = '';
+      if (ticket.trainee_resolution_type === 'solved_alone') {
+        resolutionText = 'Решил сам';
+      } else if (ticket.trainee_resolution_type === 'solved_with') {
+        resolutionText = 'Решил совместно с сотрудником';
+        if (ticket.trainee_resolved_with) {
+          resolutionText += ': ' + escapeHtml(ticket.trainee_resolved_with);
+        }
+      } else if (ticket.trainee_resolution_type === 'transferred') {
+        resolutionText = 'Передал';
+      }
+      traineeInfoEl.textContent = resolutionText;
+    } else {
+      traineeInfoContainer.style.display = 'none';
+    }
+    
+    // Поле для стажера - показываем только если текущий пользователь стажер и задача назначена на него
+    const traineeContainer = document.getElementById('ticketDetailsTraineeResolutionContainer');
+    const isTrainee = currentUserGrade === 'trainee';
+    const isAssignedToMe = ticket.assigned_to === currentUser;
+    if (isTrainee && isAssignedToMe && ticket.status === 'in_progress') {
+      traineeContainer.style.display = 'block';
+      // Загружаем список сотрудников для выбора
+      loadEmployeesForTraineeSelect();
+      // Устанавливаем текущие значения
+      if (ticket.trainee_resolution_type) {
+        document.getElementById('traineeResolutionAlone').checked = ticket.trainee_resolution_type === 'solved_alone';
+        document.getElementById('traineeResolutionWith').checked = ticket.trainee_resolution_type === 'solved_with';
+        document.getElementById('traineeResolutionTransferred').checked = ticket.trainee_resolution_type === 'transferred';
+        handleTraineeResolutionChange();
+        if (ticket.trainee_resolved_with) {
+          document.getElementById('traineeResolvedWithSelect').value = ticket.trainee_resolved_with;
+        }
+      } else {
+        // Сбрасываем выбор
+        document.getElementById('traineeResolutionAlone').checked = false;
+        document.getElementById('traineeResolutionWith').checked = false;
+        document.getElementById('traineeResolutionTransferred').checked = false;
+        document.getElementById('traineeResolvedWithSelect').style.display = 'none';
+        document.getElementById('saveTraineeResolutionBtn').style.display = 'none';
+      }
+    } else {
+      traineeContainer.style.display = 'none';
+    }
+    
+    // Показываем/скрываем кнопку редактирования
+    const canEdit = currentUserRole === 'admin' || 
+                   (ticket.status === 'new') || 
+                   (ticket.status === 'in_progress' && ticket.assigned_to === currentUser);
+    
+    
+    document.getElementById('ticketDetailsEditBtn').style.display = canEdit && !isEditMode ? 'inline-block' : 'none';
+    document.getElementById('ticketDetailsSaveBtn').style.display = 'none';
+    document.getElementById('ticketDetailsCancelBtn').style.display = 'none';
+    
+    // Скрываем сообщения об ошибках/успехе
+    document.getElementById('ticketDetailsError').style.display = 'none';
+    document.getElementById('ticketDetailsSuccess').style.display = 'none';
+    
+    // Выходим из режима редактирования
+    exitEditMode();
+    
+    modal.classList.add('show');
+    
+  }
+  
+  function toggleTicketEditMode() {
+    
+    if (!currentTicketData) return;
+    
+    isEditMode = true;
+    
+    // Показываем поля ввода, скрываем отображение
+    document.querySelectorAll('.ticket-detail-field').forEach(el => el.style.display = 'none');
+    document.querySelectorAll('.ticket-detail-input').forEach(el => el.style.display = 'block');
+    
+    // Скрываем бейдж приоритета в заголовке
+    const priorityBadge = document.getElementById('ticketDetailsPriority');
+    if (priorityBadge) {
+      priorityBadge.style.display = 'none';
+    }
+    
+    // Показываем кнопки сохранения/отмены
+    document.getElementById('ticketDetailsEditBtn').style.display = 'none';
+    document.getElementById('ticketDetailsSaveBtn').style.display = 'inline-block';
+    document.getElementById('ticketDetailsCancelBtn').style.display = 'inline-block';
+    
+  }
+  
+  function exitEditMode() {
+    isEditMode = false;
+    
+    // Показываем поля отображения, скрываем ввода
+    document.querySelectorAll('.ticket-detail-field').forEach(el => el.style.display = 'block');
+    document.querySelectorAll('.ticket-detail-input').forEach(el => el.style.display = 'none');
+    
+    // Показываем бейдж приоритета в заголовке
+    const priorityBadge = document.getElementById('ticketDetailsPriority');
+    if (priorityBadge) {
+      priorityBadge.style.display = 'inline-block';
+    }
+  }
+  
+  function cancelTicketEdit() {
+    
+    if (!currentTicketData) return;
+    
+    // Восстанавливаем исходные значения
+    document.getElementById('ticketDetailsClientInput').value = currentTicketData.client || '';
+    document.getElementById('ticketDetailsSourceInput').value = currentTicketData.source || '';
+    document.getElementById('ticketDetailsDescriptionInput').value = currentTicketData.description || '';
+    document.getElementById('ticketDetailsPriorityInput').value = currentTicketData.priority || 'normal';
+    
+    exitEditMode();
+    
+    
+    // Показываем кнопку редактирования
+    const canEdit = currentUserRole === 'admin' || 
+                   (currentTicketData.status === 'new') || 
+                   (currentTicketData.status === 'in_progress' && currentTicketData.assigned_to === currentUser);
+    document.getElementById('ticketDetailsEditBtn').style.display = canEdit ? 'inline-block' : 'none';
+    document.getElementById('ticketDetailsSaveBtn').style.display = 'none';
+    document.getElementById('ticketDetailsCancelBtn').style.display = 'none';
+    
+    // Скрываем сообщения
+    document.getElementById('ticketDetailsError').style.display = 'none';
+    document.getElementById('ticketDetailsSuccess').style.display = 'none';
+  }
+  
+  async function saveTicketChanges() {
+    
+    if (!currentTicketData) return;
+    
+    const errorDiv = document.getElementById('ticketDetailsError');
+    const successDiv = document.getElementById('ticketDetailsSuccess');
+    errorDiv.style.display = 'none';
+    successDiv.style.display = 'none';
+    
+    const client = document.getElementById('ticketDetailsClientInput').value.trim();
+    const source = document.getElementById('ticketDetailsSourceInput').value.trim();
+    const description = document.getElementById('ticketDetailsDescriptionInput').value.trim();
+    const priority = document.getElementById('ticketDetailsPriorityInput').value;
+    
+    
+    if (!description) {
+      errorDiv.innerText = 'Описание обязательно';
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    try {
+      
+      const res = await fetch(`/api/tickets/${currentTicketData.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          client: client,
+          source: source,
+          description: description,
+          priority: priority
+        })
+      });
+      
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при сохранении задачи';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      
+      // Обновляем данные задачи
+      currentTicketData.client = client;
+      currentTicketData.source = source;
+      currentTicketData.description = description;
+      currentTicketData.priority = priority;
+      
+      // Обновляем отображение
+      document.getElementById('ticketDetailsClient').innerText = client || '—';
+      document.getElementById('ticketDetailsSource').innerText = source || '—';
+      document.getElementById('ticketDetailsDescription').innerText = description || '—';
+      
+      const priorityBadge = document.getElementById('ticketDetailsPriority');
+      priorityBadge.innerText = priority === 'high' ? 'Срочно' : 'Обычный';
+      priorityBadge.className = 'badge' + (priority === 'high' ? ' badge-priority-high' : '');
+      
+      const prioritySelect = document.getElementById('ticketDetailsPrioritySelect');
+      prioritySelect.innerText = priority === 'high' ? 'Срочно' : 'Обычный';
+      
+      // Выходим из режима редактирования
+      exitEditMode();
+      
+      const canEdit = currentUserRole === 'admin' || 
+                     (currentTicketData.status === 'new') || 
+                     (currentTicketData.status === 'in_progress' && currentTicketData.assigned_to === currentUser);
+      document.getElementById('ticketDetailsEditBtn').style.display = canEdit ? 'inline-block' : 'none';
+      document.getElementById('ticketDetailsSaveBtn').style.display = 'none';
+      document.getElementById('ticketDetailsCancelBtn').style.display = 'none';
+      
+      // Показываем сообщение об успехе
+      successDiv.innerText = 'Задача успешно обновлена';
+      successDiv.style.display = 'block';
+      
+      // Обновляем доску
+      refreshTickets();
+      
+      // Скрываем сообщение через 3 секунды
+      setTimeout(() => {
+        successDiv.style.display = 'none';
+      }, 3000);
+      
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  function closeTicketDetailsModal() {
+    document.getElementById('ticketDetailsModal').classList.remove('show');
+  }
+
+  async function submitEscalate() {
+    if (!currentEscalateTicketId) return;
+    
+    const seniorSelect = document.getElementById('escalateSeniorSelect');
+    const expertSelect = document.getElementById('escalateExpertSelect');
+    const errorDiv = document.getElementById('escalateError');
+    
+    errorDiv.style.display = 'none';
+    
+    // Для старших специалистов выбираем только из экспертов
+    const toEmployee = currentUserGrade === 'senior_specialist' 
+      ? expertSelect.value 
+      : (expertSelect.value || seniorSelect.value);
+    
+    if (!toEmployee) {
+      const errorMsg = currentUserGrade === 'senior_specialist'
+        ? 'Выберите эксперта для эскалации'
+        : 'Выберите старшего специалиста или эксперта для эскалации';
+      errorDiv.innerText = errorMsg;
+      errorDiv.style.display = 'block';
+      return;
+    }
+    
+    try {
+      const res = await fetch(`/api/tickets/${currentEscalateTicketId}/escalate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ to_employee: toEmployee })
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        errorDiv.innerText = data.error || 'Ошибка при эскалации задачи';
+        errorDiv.style.display = 'block';
+        return;
+      }
+      
+      closeEscalateModal();
+      refreshTickets();
+      alert(`Задача эскалирована ${toEmployee}`);
+    } catch (e) {
+      errorDiv.innerText = 'Ошибка соединения с сервером';
+      errorDiv.style.display = 'block';
+    }
+  }
+
+  async function loadEmployeesForTraineeSelect() {
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) return;
+      const data = await res.json();
+      const select = document.getElementById('traineeResolvedWithSelect');
+      select.innerHTML = '<option value="">Выберите сотрудника</option>';
+      data.forEach(u => {
+        // Исключаем текущего пользователя из списка
+        if (u.display_name !== currentUser) {
+          const option = document.createElement('option');
+          option.value = u.display_name;
+          option.textContent = u.display_name;
+          select.appendChild(option);
+        }
+      });
+    } catch (e) {
+      console.error('Ошибка загрузки списка сотрудников:', e);
+    }
+  }
+
+  function handleTraineeResolutionChange() {
+    const withRadio = document.getElementById('traineeResolutionWith');
+    const select = document.getElementById('traineeResolvedWithSelect');
+    const saveBtn = document.getElementById('saveTraineeResolutionBtn');
+    
+    // Показываем селект только если выбран вариант "Решил совместно с сотрудником"
+    if (withRadio.checked) {
+      select.style.display = 'block';
+    } else {
+      select.style.display = 'none';
+    }
+    
+    // Показываем кнопку сохранения при любом выборе
+    const anySelected = document.getElementById('traineeResolutionAlone').checked ||
+                        document.getElementById('traineeResolutionTransferred').checked ||
+                        withRadio.checked;
+    saveBtn.style.display = anySelected ? 'inline-block' : 'none';
+  }
+
+  async function saveTraineeResolution() {
+    if (!currentTicketData) return;
+    
+    const ticketId = currentTicketData.id;
+    const resolutionType = document.querySelector('input[name="traineeResolution"]:checked')?.value;
+    
+    if (!resolutionType) {
+      alert('Выберите вариант решения задачи');
+      return;
+    }
+    
+    if (resolutionType === 'solved_with') {
+      const resolvedWith = document.getElementById('traineeResolvedWithSelect').value;
+      if (!resolvedWith) {
+        alert('Выберите сотрудника, с которым решали задачу');
+        return;
+      }
+    }
+    
+    try {
+      const res = await fetch(`/api/tickets/${ticketId}/trainee_resolution`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          resolution_type: resolutionType,
+          resolved_with: resolutionType === 'solved_with' ? document.getElementById('traineeResolvedWithSelect').value : null
+        })
+      });
+      
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Ошибка при сохранении выбора');
+        return;
+      }
+      
+      // Обновляем данные тикета
+      currentTicketData.trainee_resolution_type = resolutionType;
+      if (resolutionType === 'solved_with') {
+        currentTicketData.trainee_resolved_with = document.getElementById('traineeResolvedWithSelect').value;
+      } else {
+        currentTicketData.trainee_resolved_with = null;
+      }
+      
+      alert('Выбор сохранён');
+      refreshTickets(); // Обновляем список тикетов
+    } catch (e) {
+      console.error('Ошибка:', e);
+      alert('Ошибка соединения с сервером');
+    }
+  }
+
+  async function buildClosedFilterSelect(currentValue) {
+    try {
+      const res = await fetch('/api/presence');
+      if (!res.ok) {
+        return `<select id="closedFilterEmployee" onchange="refreshTickets()" style="padding: 4px 6px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); width: 100%;"><option value="">Все</option><option value="__my__">Только мои</option></select>`;
+      }
+      const data = await res.json();
+      
+      let options = '<option value="">Все</option>';
+      options += '<option value="__my__"' + (currentValue === '__my__' ? ' selected' : '') + '>Только мои</option>';
+      
+      // Сортируем сотрудников по имени
+      const sortedEmployees = data.map(u => u.display_name).sort();
+      sortedEmployees.forEach(emp => {
+        const selected = currentValue === emp ? ' selected' : '';
+        options += `<option value="${escapeHtml(emp)}"${selected}>${escapeHtml(emp)}</option>`;
+      });
+      
+      return `<select id="closedFilterEmployee" onchange="refreshTickets()" style="padding: 4px 6px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); width: 100%;">${options}</select>`;
+    } catch (e) {
+      console.error('Ошибка загрузки списка сотрудников:', e);
+      return `<select id="closedFilterEmployee" onchange="refreshTickets()" style="padding: 4px 6px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); width: 100%;"><option value="">Все</option><option value="__my__">Только мои</option></select>`;
+    }
+  }
+</script>
+
+
+<div class="modal-overlay" id="transferTicketModal">
+  <div class="modal">
+    <h2>Передать задачу</h2>
+    <div class="error-message" id="transferError" style="display: none;"></div>
+    <div class="field">
+      <label>Выберите сотрудника</label>
+      <select id="transferEmployeeSelect" style="width: 100%;">
+        <option value="">Загрузка...</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeTransferModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitTransfer()">Отправить запрос</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="assignTicketModal">
+  <div class="modal">
+    <h2>Выдать задачу</h2>
+    <div class="error-message" id="assignError" style="display: none;"></div>
+    <div class="field">
+      <label>Выберите сотрудника</label>
+      <select id="assignEmployeeSelect" style="width: 100%;">
+        <option value="">Загрузка...</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeAssignModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitAssign()">Выдать</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="forceTransferTicketModal">
+  <div class="modal">
+    <h2>Принудительно передать задачу</h2>
+    <div class="error-message" id="forceTransferError" style="display: none;"></div>
+    <div class="field">
+      <label>Выберите сотрудника</label>
+      <select id="forceTransferEmployeeSelect" style="width: 100%;">
+        <option value="">Загрузка...</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeForceTransferModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitForceTransfer()">Передать</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="escalateTicketModal">
+  <div class="modal">
+    <h2>Эскалировать задачу</h2>
+    <div class="error-message" id="escalateError" style="display: none;"></div>
+    <p style="font-size: 13px; color: var(--ticket-meta); margin-bottom: 16px;">
+      Специалисты могут эскалировать задачи только к старшим специалистам или экспертам
+    </p>
+    <div class="field">
+      <label>Старшие специалисты</label>
+      <select id="escalateSeniorSelect" style="width: 100%;">
+        <option value="">Загрузка...</option>
+      </select>
+    </div>
+    <div class="field" style="margin-top: 16px;">
+      <label>Эксперты</label>
+      <select id="escalateExpertSelect" style="width: 100%;">
+        <option value="">Загрузка...</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeEscalateModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitEscalate()">Эскалировать</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="ticketDetailsModal">
+  <div class="modal modal-large">
+    <h2>Детали задачи #<span id="ticketDetailsId"></span></h2>
+    <div style="margin-bottom: 16px;">
+      <div style="display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap;">
+        <span class="badge" id="ticketDetailsPriority"></span>
+        <span id="ticketDetailsEscalation" style="display: none; color: #f59e0b; font-weight: 600;"></span>
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; color: var(--label-text);">Клиент</label>
+        <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);" id="ticketDetailsClient" class="ticket-detail-field">—</div>
+        <input type="text" id="ticketDetailsClientInput" class="ticket-detail-input" style="display: none; width: 100%; padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);">
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; color: var(--label-text);">Источник</label>
+        <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);" id="ticketDetailsSource" class="ticket-detail-field">—</div>
+        <input type="text" id="ticketDetailsSourceInput" class="ticket-detail-input" style="display: none; width: 100%; padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);">
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; color: var(--label-text);">Описание</label>
+        <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border); min-height: 60px; white-space: pre-wrap;" id="ticketDetailsDescription" class="ticket-detail-field">—</div>
+        <textarea id="ticketDetailsDescriptionInput" class="ticket-detail-input" style="display: none; width: 100%; padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border); min-height: 60px; resize: vertical; font-family: inherit;"></textarea>
+      </div>
+      <div class="field" style="margin-bottom: 12px;">
+        <label style="font-weight: 600; color: var(--label-text);">Приоритет</label>
+        <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);" id="ticketDetailsPrioritySelect" class="ticket-detail-field">—</div>
+        <select id="ticketDetailsPriorityInput" class="ticket-detail-input" style="display: none; width: 100%; padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);">
+          <option value="normal">Обычный</option>
+          <option value="high">Срочно</option>
+        </select>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div class="field">
+          <label style="font-weight: 600; color: var(--label-text);">Статус</label>
+          <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);" id="ticketDetailsStatus">—</div>
+        </div>
+        <div class="field">
+          <label style="font-weight: 600; color: var(--label-text);">Исполнитель</label>
+          <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border);" id="ticketDetailsAssigned">—</div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;">
+        <div class="field">
+          <label style="font-weight: 600; color: var(--label-text);">Создано</label>
+          <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border); font-size: 12px;" id="ticketDetailsCreated">—</div>
+        </div>
+        <div class="field">
+          <label style="font-weight: 600; color: var(--label-text);">Назначено</label>
+          <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border); font-size: 12px;" id="ticketDetailsAssignedAt">—</div>
+        </div>
+      </div>
+      <div class="field" id="ticketDetailsClosedContainer" style="display: none; margin-bottom: 12px;">
+        <label style="font-weight: 600; color: var(--label-text);">Закрыто</label>
+        <div style="padding: 8px; background: var(--input-bg); border-radius: 8px; border: 1px solid var(--input-border); font-size: 12px;" id="ticketDetailsClosed">—</div>
+      </div>
+      <div class="field" id="ticketDetailsTraineeResolutionInfoContainer" style="display: none; margin-bottom: 12px; padding: 12px; background: rgba(37, 99, 235, 0.05); border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.2);">
+        <label style="font-weight: 600; color: var(--label-text); margin-bottom: 8px;">Решение задачи стажером</label>
+        <div style="font-size: 13px; color: var(--text);" id="ticketDetailsTraineeResolutionInfo">—</div>
+      </div>
+      <div class="field" id="ticketDetailsTraineeResolutionContainer" style="display: none; margin-bottom: 12px; padding: 12px; background: rgba(37, 99, 235, 0.05); border-radius: 8px; border: 1px solid rgba(37, 99, 235, 0.2);">
+        <label style="font-weight: 600; color: var(--label-text); margin-bottom: 8px;">Решение задачи (для стажера)</label>
+        <div style="display: flex; flex-direction: column; gap: 8px;">
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+            <input type="radio" name="traineeResolution" value="solved_alone" id="traineeResolutionAlone" onchange="handleTraineeResolutionChange()">
+            <span>Решил сам</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+            <input type="radio" name="traineeResolution" value="solved_with" id="traineeResolutionWith" onchange="handleTraineeResolutionChange()">
+            <span>Решил совместно с сотрудником</span>
+          </label>
+          <select id="traineeResolvedWithSelect" style="display: none; width: 100%; padding: 6px 8px; margin-left: 24px; background: var(--input-bg); border-radius: 6px; border: 1px solid var(--input-border); font-size: 12px;">
+            <option value="">Выберите сотрудника</option>
+          </select>
+          <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal;">
+            <input type="radio" name="traineeResolution" value="transferred" id="traineeResolutionTransferred" onchange="handleTraineeResolutionChange()">
+            <span>Передал</span>
+          </label>
+        </div>
+        <button class="btn btn-primary" id="saveTraineeResolutionBtn" onclick="saveTraineeResolution()" style="margin-top: 12px; display: none; padding: 6px 12px; font-size: 12px;">Сохранить выбор</button>
+      </div>
+    </div>
+    <div class="error-message" id="ticketDetailsError" style="display: none; margin-bottom: 12px;"></div>
+    <div class="success-message" id="ticketDetailsSuccess" style="display: none; margin-bottom: 12px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" id="ticketDetailsEditBtn" onclick="toggleTicketEditMode()" style="display: none;">Редактировать</button>
+      <button class="btn btn-primary" id="ticketDetailsSaveBtn" onclick="saveTicketChanges()" style="display: none;">Сохранить</button>
+      <button class="btn btn-secondary" id="ticketDetailsCancelBtn" onclick="cancelTicketEdit()" style="display: none;">Отмена</button>
+      <button class="btn btn-secondary" onclick="closeTicketDetailsModal()">Закрыть</button>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal-overlay" id="changePasswordModal">
+  <div class="modal">
+    <h2>Сменить пароль</h2>
+    <div class="error-message" id="changePasswordError"></div>
+    <div class="success-message" id="changePasswordSuccess"></div>
+    <div class="field">
+      <label>Текущий пароль</label>
+      <input type="password" id="oldPasswordInput" placeholder="Введите текущий пароль">
+    </div>
+    <div class="field">
+      <label>Новый пароль</label>
+      <input type="password" id="newPasswordInput" placeholder="Введите новый пароль (мин. 4 символа)">
+    </div>
+    <div class="field">
+      <label>Подтвердите новый пароль</label>
+      <input type="password" id="confirmPasswordInput" placeholder="Повторите новый пароль" onkeypress="if(event.key==='Enter') submitChangePassword()">
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeChangePasswordModal()">Отмена</button>
+      <button class="btn btn-primary" onclick="submitChangePassword()">Изменить</button>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
+

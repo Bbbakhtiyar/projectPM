@@ -1,0 +1,19 @@
+venv/
+/.venv/
+.Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Local sqlite / app databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+
+# OS
+.DS_Store
+

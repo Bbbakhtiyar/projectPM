@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Аналитика техподдержки</title>
+
+  <style>
+    :root {
+      --bg: #f5f5f7;
+      --text: #111;
+      --card-bg: #ffffff;
+      --header-bg: #111827;
+      --header-text: #f9fafb;
+      --label-text: #6b7280;
+      --border: #e5e7eb;
+      --placeholder-bg1: #e5e7eb;
+      --placeholder-bg2: #f9fafb;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --text: #e5e7eb;
+      --card-bg: #1e293b;
+      --header-bg: #1e293b;
+      --header-text: #f1f5f9;
+      --label-text: #94a3b8;
+      --border: #475569;
+      --placeholder-bg1: #334155;
+      --placeholder-bg2: #475569;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    header {
+      padding: 12px 20px;
+      background: var(--header-bg);
+      color: var(--header-text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    header a {
+      color: #9ca3af;
+      text-decoration: none;
+      font-size: 13px;
+    }
+
+    .theme-toggle {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--header-text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .theme-toggle:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    @media (max-width: 1200px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 8px 20px rgba(15,23,42,0.06);
+      transition: background-color 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    body.dark .card {
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--label-text);
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .card.kpi-small {
+      padding: 12px 16px;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .card.kpi-small .value {
+      font-size: 32px;
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .card.kpi-small h3 {
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .card.kpi-small .value-unit {
+      font-size: 12px;
+      color: var(--label-text);
+      margin-top: 4px;
+    }
+
+    .placeholder {
+      height: 160px;
+      border-radius: 12px;
+      background: repeating-linear-gradient(
+        45deg,
+        var(--placeholder-bg1),
+        var(--placeholder-bg1) 10px,
+        var(--placeholder-bg2) 10px,
+        var(--placeholder-bg2) 20px
+      );
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: var(--header-text);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .period-selector {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: rgba(255,255,255,0.1);
+      padding: 4px;
+      border-radius: 8px;
+    }
+
+    .period-selector label {
+      font-size: 12px;
+      color: var(--header-text);
+      margin-right: 4px;
+    }
+
+    .period-selector select {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: var(--header-text);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      outline: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+    }
+
+    .period-selector select:hover {
+      background: rgba(255,255,255,0.2);
+    }
+
+    .period-selector select option {
+      background: var(--header-bg);
+      color: var(--header-text);
+      padding: 4px;
+    }
+
+    body:not(.dark) .period-selector select {
+      background: rgba(255,255,255,0.9);
+      color: #111827;
+    }
+
+    body:not(.dark) .period-selector select option {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    body.dark #employeeRatingList div[style*="background"] {
+      background: rgba(255,255,255,0.03) !important;
+    }
+
+    .rating-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-radius: 8px;
+      transition: background-color 0.2s ease;
+    }
+
+    .rating-item:nth-child(even) {
+      background: rgba(0,0,0,0.02);
+    }
+
+    body.dark .rating-item:nth-child(even) {
+      background: rgba(255,255,255,0.03);
+    }
+
+    .rating-rank {
+      font-weight: 600;
+      color: var(--text);
+      min-width: 70px;
+      font-size: 14px;
+    }
+
+    .rating-rank.top1 {
+      color: #fbbf24;
+    }
+
+    .rating-rank.top2 {
+      color: #9ca3af;
+    }
+
+    .rating-rank.top3 {
+      color: #cd7f32;
+    }
+
+    .rating-name {
+      color: var(--text);
+      flex: 1;
+      font-size: 14px;
+    }
+
+    .rating-count {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .btn-export {
+      background: #10b981;
+      color: white;
+    }
+
+    .btn-export:hover {
+      background: #059669;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>📊 Аналитика техподдержки</div>
+  <div style="display:flex; gap:12px; align-items:center;">
+    <div class="period-selector">
+      <label for="periodSelect">Период:</label>
+      <select id="periodSelect" onchange="onPeriodChange()">
+        <option value="">Все данные</option>
+        <option value="7">7 дней</option>
+        <option value="14">14 дней</option>
+        <option value="30">30 дней</option>
+      </select>
+    </div>
+    <button class="btn btn-export" onclick="exportToExcel()" title="Экспортировать в Excel">
+      📥 Экспорт Excel
+    </button>
+    <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
+      <span id="themeIcon">🌙</span>
+      <span id="themeText">Тёмная</span>
+    </button>
+    <button class="btn btn-secondary" onclick="reloadAnalytics()">
+      Обновить данные
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="grid">
+
+    
+    <div class="card">
+        <h3>Всего тикетов</h3>
+        <div class="value" id="kpiTotal">—</div>
+    </div>
+
+    <div class="card">
+        <h3>Открытые</h3>
+        <div class="value" id="kpiOpen">—</div>
+    </div>
+
+    <div class="card">
+        <h3>Закрыто сегодня</h3>
+        <div class="value" id="kpiClosedToday">—</div>
+    </div>
+
+    <div class="card">
+        <h3>Онлайн сотрудников</h3>
+        <div class="value" id="kpiOnline">—</div>
+    </div>
+
+    <div class="card" style="grid-column: span 2;">
+        <h3>Тикеты по дням: создано и закрыто</h3>
+        <div style="position: relative; height: 200px;">
+          <canvas id="ticketsByDayChart"></canvas>
+        </div>
+        </div>
+    
+    <div class="card" style="grid-column: span 2;">
+         <h3>Нагрузка по сотрудникам</h3>
+        <div style="position: relative; height: 200px;">
+          <canvas id="employeeChart"></canvas>
+        </div>
+    </div>
+    
+
+    <div class="card" style="grid-column: span 2;">
+         <h3>SLA по сотрудникам (среднее время закрытия, мин)</h3>
+        <div style="position: relative; height: 200px;">
+          <canvas id="slaEmployeeChart"></canvas>
+        </div>
+    </div>
+
+    <div class="card kpi-small">
+        <h3>Среднее время закрытия</h3>
+        <div class="value" id="kpiAvgClose">—</div>
+        <div class="value-unit">мин</div>
+    </div>
+
+    <div class="card" style="grid-column: span 2;">
+        <h3>🏆 Рейтинг сотрудников</h3>
+        <div id="employeeRatingList" style="margin-top: 12px;">
+          <div style="text-align: center; color: var(--label-text); padding: 20px;">Загрузка...</div>
+        </div>
+    </div>
+
+    <div class="card" style="grid-column: span 2;">
+        <h3>👥 Онлайн сотрудников по дням</h3>
+        <div id="onlineByDayList" style="margin-top: 12px;">
+          <div style="text-align: center; color: var(--label-text); padding: 20px;">Загрузка...</div>
+        </div>
+    </div>
+
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js">
+</script>
+
+<script>
+  function toggleTheme() {
+    const body = document.body;
+    const nowDark = body.classList.toggle("dark");
+    localStorage.setItem("theme", nowDark ? "dark" : "light");
+    updateThemeIcon(nowDark);
+    reloadAnalytics(); // Перезагружаем графики для применения новой темы
+  }
+
+  function updateThemeIcon(isDark) {
+    const icon = document.getElementById("themeIcon");
+    const text = document.getElementById("themeText");
+    if (icon && text) {
+      icon.textContent = isDark ? "☀️" : "🌙";
+      text.textContent = isDark ? "Светлая" : "Тёмная";
+    }
+  }
+
+  function getChartColors() {
+    const isDark = document.body.classList.contains("dark");
+    return {
+      textColor: isDark ? "#e5e7eb" : "#111",
+      gridColor: isDark ? "#475569" : "#e5e7eb",
+      backgroundColor: isDark ? "#1e293b" : "#ffffff"
+    };
+  }
+
+  function restoreTheme() {
+    const saved = localStorage.getItem("theme");
+    const isDark = saved === "dark";
+    if (isDark) document.body.classList.add("dark");
+    updateThemeIcon(isDark);
+  }
+
+  let charts = {}; // Хранилище для всех графиков
+
+  function getSelectedPeriod() {
+    const select = document.getElementById('periodSelect');
+    return select ? select.value : '';
+  }
+
+  function getApiUrl(endpoint) {
+    const period = getSelectedPeriod();
+    if (period) {
+      return `${endpoint}?days=${period}`;
+    }
+    return endpoint;
+  }
+
+  function onPeriodChange() {
+    reloadAnalytics();
+  }
+
+  function exportToExcel() {
+    const period = getSelectedPeriod();
+    let url = '/api/analytics/export_excel';
+    if (period) {
+      url += `?days=${period}`;
+    }
+    window.location.href = url;
+  }
+
+async function loadOverview() {
+  try {
+    const res = await fetch('/api/analytics/overview');
+    if (!res.ok) return;
+
+    const data = await res.json();
+
+    document.getElementById('kpiTotal').innerText = data.total_tickets;
+    document.getElementById('kpiOpen').innerText = data.open_tickets;
+    document.getElementById('kpiClosedToday').innerText = data.closed_today;
+    document.getElementById('kpiOnline').innerText = data.online_employees;
+  } catch (e) {
+    console.error(e);
+  }
+}
+
+async function loadCharts() {
+  const url = getApiUrl('/api/analytics/tickets_by_day');
+  const res = await fetch(url);
+  if (!res.ok) return;
+
+  const data = await res.json();
+
+  // --- собираем все дни в один массив ---
+  const daysSet = new Set();
+
+  data.created.forEach(x => daysSet.add(x.day));
+  data.closed.forEach(x => daysSet.add(x.day));
+
+  const labels = Array.from(daysSet).sort();
+
+  // --- мапы день → значение ---
+  const createdMap = {};
+  const closedMap = {};
+
+  data.created.forEach(x => createdMap[x.day] = x.count);
+  data.closed.forEach(x => closedMap[x.day] = x.count);
+
+  const createdData = labels.map(d => createdMap[d] || 0);
+  const closedData = labels.map(d => closedMap[d] || 0);
+
+  const colors = getChartColors();
+  const ctx1 = document.getElementById('ticketsByDayChart');
+  if (charts.ticketsByDay) charts.ticketsByDay.destroy();
+  
+  charts.ticketsByDay = new Chart(ctx1, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        {
+          label: 'Создано',
+          data: createdData,
+          borderWidth: 2,
+          borderColor: '#2563eb',
+          backgroundColor: 'rgba(37, 99, 235, 0.1)',
+          tension: 0.3
+        },
+        {
+          label: 'Закрыто',
+          data: closedData,
+          borderWidth: 2,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          tension: 0.3
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false
+      },
+      plugins: {
+        legend: {
+          labels: {
+            color: colors.textColor
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          },
+          title: {
+            display: true,
+            text: 'Количество тикетов',
+            color: colors.textColor
+          }
+        }
+      }
+    }
+  });
+}
+
+async function loadEmployeeChart() {
+  try {
+    const url = getApiUrl('/api/analytics/by_employee');
+    const res = await fetch(url);
+    if (!res.ok) {
+      console.error('Failed to load employee chart:', res.status, res.statusText);
+      return;
+    }
+
+    const data = await res.json();
+    
+    if (!data || !data.employees || !Array.isArray(data.employees)) {
+      console.error('Invalid data format for employee chart:', data);
+      return;
+    }
+
+    const colors = getChartColors();
+    const ctx2 = document.getElementById('employeeChart');
+    if (!ctx2) {
+      console.error('employeeChart canvas element not found');
+      return;
+    }
+    
+    if (charts.employee) charts.employee.destroy();
+    
+    charts.employee = new Chart(ctx2, {
+    type: 'bar',
+    data: {
+      labels: data.employees,
+      datasets: [
+        {
+          label: 'В работе',
+          data: data.in_progress,
+          backgroundColor: '#f59e0b',
+          borderColor: '#d97706',
+          borderWidth: 1
+        },
+        {
+          label: 'Закрыто',
+          data: data.closed,
+          backgroundColor: '#10b981',
+          borderColor: '#059669',
+          borderWidth: 1
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: colors.textColor
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          }
+        }
+      }
+    }
+  });
+  } catch (e) {
+    console.error('Error loading employee chart:', e);
+  }
+}
+
+async function loadAvgCloseTime() {
+  const res = await fetch('/api/analytics/avg_close_time');
+  if (!res.ok) return;
+
+  const data = await res.json();
+  document.getElementById('kpiAvgClose').innerText = data.avg_close_minutes;
+}
+
+async function loadSlaByEmployee() {
+  const url = getApiUrl('/api/analytics/sla_by_employee');
+  const res = await fetch(url);
+  if (!res.ok) return;
+
+  const data = await res.json();
+
+  const labels = data.map(x => x.employee);
+  const values = data.map(x => x.avg_minutes);
+
+  const colors = getChartColors();
+  const ctx3 = document.getElementById('slaEmployeeChart');
+  if (charts.slaEmployee) charts.slaEmployee.destroy();
+  
+  charts.slaEmployee = new Chart(ctx3, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Среднее время закрытия (мин)',
+        data: values,
+        backgroundColor: '#2563eb',
+        borderColor: '#1d4ed8',
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: {
+            color: colors.textColor
+          }
+        },
+        tooltip: {
+          callbacks: {
+            label: ctx => `${ctx.raw} мин`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          }
+        },
+        y: {
+          beginAtZero: true,
+          ticks: {
+            color: colors.textColor
+          },
+          grid: {
+            color: colors.gridColor
+          },
+          title: {
+            display: true,
+            text: 'Минуты',
+            color: colors.textColor
+          }
+        }
+      }
+    }
+  });
+}
+
+async function loadEmployeeRating() {
+  const url = getApiUrl('/api/analytics/employee_rating');
+  const res = await fetch(url);
+  if (!res.ok) return;
+
+  const data = await res.json();
+  const container = document.getElementById('employeeRatingList');
+  
+  if (!data || data.length === 0) {
+    container.innerHTML = '<div style="text-align: center; color: var(--label-text); padding: 20px;">Нет данных</div>';
+    return;
+  }
+
+  let html = '<div style="display: flex; flex-direction: column; gap: 4px;">';
+  data.forEach((item, index) => {
+    const medal = item.rank === 1 ? '🥇' : item.rank === 2 ? '🥈' : item.rank === 3 ? '🥉' : '';
+    const rankText = item.rank <= 3 ? `${medal} Топ ${item.rank}` : `#${item.rank}`;
+    const rankClass = item.rank === 1 ? 'top1' : item.rank === 2 ? 'top2' : item.rank === 3 ? 'top3' : '';
+    html += `
+      <div class="rating-item">
+        <div style="display: flex; align-items: center; gap: 12px; flex: 1;">
+          <span class="rating-rank ${rankClass}">${rankText}</span>
+          <span class="rating-name">${item.employee}</span>
+        </div>
+        <span class="rating-count">${item.closed_count} закрыто</span>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+async function loadOnlineByDay() {
+  const url = getApiUrl('/api/analytics/online_by_day');
+  const res = await fetch(url);
+  if (!res.ok) return;
+
+  const data = await res.json();
+  const container = document.getElementById('onlineByDayList');
+  
+  if (!data || data.length === 0) {
+    container.innerHTML = '<div style="text-align: center; color: var(--label-text); padding: 20px;">Нет данных</div>';
+    return;
+  }
+
+  let html = '<div style="display: flex; flex-direction: column; gap: 12px;">';
+  data.forEach(dayData => {
+    html += `
+      <div style="padding: 12px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <strong style="color: var(--text); font-size: 14px;">${dayData.day}</strong>
+          <span style="color: var(--label-text); font-size: 13px;">${dayData.count} сотрудников онлайн</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+    `;
+    
+    dayData.employees.forEach(emp => {
+      const lastSeenDt = new Date(emp.last_seen);
+      const timeStr = lastSeenDt.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+      const hoursText = emp.hours_online >= 1 
+        ? `${emp.hours_online} ч`
+        : `${Math.round(emp.hours_online * 60)} мин`;
+      html += `
+        <span style="padding: 4px 8px; background: rgba(37, 99, 235, 0.1); border-radius: 4px; font-size: 12px; color: var(--text);">
+          ${emp.name}: ${hoursText} (до ${timeStr})
+        </span>
+      `;
+    });
+    
+    html += `
+        </div>
+      </div>
+    `;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+async function reloadAnalytics() {
+  await loadOverview();
+  await loadCharts();
+  await loadEmployeeChart();
+  await loadSlaByEmployee();
+  await loadAvgCloseTime();
+  await loadEmployeeRating();
+  await loadOnlineByDay();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  restoreTheme();
+  reloadAnalytics();
+});
+</script>
+
+</body>
+</html>
+

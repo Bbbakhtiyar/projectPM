@@ -33,15 +33,7 @@ class Config:
 
     _default_users = {
         "admin": {"display_name": "Admin", "password": "333", "role": "admin"},
-        "gleb": {"display_name": "Глеб", "password": "tedH0bQ1", "role": "agent", "grade": "senior_specialist"},
-        "ulybek": {"display_name": "Улыбек", "password": "kXYwF9yi", "role": "agent", "grade": "specialist"},
-        "dmitry": {"display_name": "Дмитрий", "password": "alu5pNf2", "role": "agent", "grade": "specialist"},
         "bakhtiyar": {"display_name": "Бахтияр", "password": "6949zKhr", "role": "agent", "grade": "specialist"},
-        "islamnur": {"display_name": "Исламнур", "password": "1Mhtb5Uh", "role": "agent", "grade": "specialist"},
-        "nikita": {"display_name": "Никита", "password": "5CL1zpR3", "role": "agent", "grade": "specialist"},
-        "oraz": {"display_name": "Ораз", "password": "pQ8XPumB", "role": "agent", "grade": "specialist"},
-        "sanzhar": {"display_name": "Санжар", "password": "370tsNKW", "role": "agent", "grade": "specialist"},
-        "vadim": {"display_name": "Вадим", "password": "vadim2024", "role": "agent", "grade": "specialist"},
     }
     
 

@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, request, session, redirect, url_for, jsonify
 from app import config
 from app.models import database
-from app.utils.helpers import now_msk_iso, update_user_password
+from app.utils.helpers import now_msk_iso, update_user_password, create_user
 from app.utils.auth import login_required
 
 bp = Blueprint('auth', __name__)
@@ -9,6 +9,7 @@ bp = Blueprint('auth', __name__)
 @bp.route("/login", methods=["GET", "POST"])
 def login():
     error = None
+    registered = request.args.get("registered")
     
     if request.method == "POST":
         username = (request.form.get("username") or "").strip()
@@ -16,14 +17,33 @@ def login():
         
         user = config.Config.USERS.get(username)
 
+        # Логи авторизации (без паролей) для защиты/demo
+        try:
+            ip = request.remote_addr
+        except Exception:
+            ip = None
+        print(
+            f"[LOGIN] attempt username={username!r} ip={ip!r}",
+            flush=True,
+        )
+
         if not user or user["password"] != password:
             error = "Неверный логин или пароль"
+            print(
+                f"[LOGIN] failed username={username!r} ip={ip!r} reason={'no_user_or_bad_password'}",
+                flush=True,
+            )
         else:
             session["user"] = {
                 "username": username,
                 "display_name": user["display_name"],
                 "role": user["role"],
             }
+
+            print(
+                f"[LOGIN] success username={username!r} role={user.get('role')!r} ip={ip!r}",
+                flush=True,
+            )
 
             conn = None
             try:
@@ -65,8 +85,72 @@ def login():
                 from flask import redirect as flask_redirect
                 return flask_redirect("/")
 
-    result = render_template("login.html", error=error)
+    result = render_template("login.html", error=error, registered=registered)
     return result
+
+
+@bp.route("/register", methods=["GET", "POST"])
+def register():
+    """
+    Простая регистрация для demo/защиты.
+    Создаёт нового пользователя как `agent` (без доступа к admin).
+    """
+    error = None
+    registered = request.args.get("registered")
+
+    if request.method == "POST":
+        username = (request.form.get("username") or "").strip().lower()
+        display_name = (request.form.get("display_name") or "").strip()
+        password = request.form.get("password") or ""
+        confirm_password = request.form.get("confirm_password") or ""
+
+        # Логи регистрации (без паролей) для демонстрации на защите
+        print(
+            f"[REGISTER] attempt username={username!r} display_name={display_name!r} ip={request.remote_addr!r}",
+            flush=True,
+        )
+
+        if not username:
+            error = "Логин обязателен"
+        elif not display_name:
+            error = "Имя обязательно"
+        elif len(password) < 4:
+            error = "Пароль должен быть не менее 4 символов"
+        elif password != confirm_password:
+            error = "Пароли не совпадают"
+        elif username in config.Config.USERS:
+            error = "Пользователь с таким логином уже существует"
+        else:
+            # Проверка уникальности display_name
+            for _, info in config.Config.USERS.items():
+                if info.get("display_name") == display_name:
+                    error = "Пользователь с таким именем уже существует"
+                    break
+
+        if not error:
+            ok = create_user(
+                username=username,
+                display_name=display_name,
+                password=password,
+                role="agent",
+                grade=config.Config.DEFAULT_GRADE,
+            )
+            if not ok:
+                error = "Ошибка при создании пользователя"
+            else:
+                print(f"[REGISTER] success username={username!r}", flush=True)
+                next_url = request.args.get("next") or url_for("main.index")
+                return redirect(url_for("auth.login", next=next_url, registered=1))
+        else:
+            print(f"[REGISTER] error username={username!r} reason={error!r}", flush=True)
+
+    result = render_template(
+        "login.html",
+        error=error,
+        registered=registered,
+    )
+    return result
+
 
 @bp.route("/logout")
 def logout():
@@ -74,6 +158,11 @@ def logout():
     user = session.get("user")
     if user:
         username = user.get("username")
+        try:
+            ip = request.remote_addr
+        except Exception:
+            ip = None
+        print(f"[LOGOUT] username={username!r} ip={ip!r}", flush=True)
         conn = None
         try:
             conn = database.get_db()

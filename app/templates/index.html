@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Канбан техподдержки</title>
+  <title>Онлайн Kanban заявок</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
   :root {
@@ -70,6 +70,15 @@ body {
   background: var(--bg);
   color: var(--text);
   transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* На iPhone/узких экранах убираем горизонтальный скролл из-за ширины колонок/контента */
+html, body {
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
 }
 
 header {
@@ -465,8 +474,8 @@ main {
 
 .layout {
   display: grid;
-  grid-template-columns: 280px 1fr;
-  gap: 16px;
+  grid-template-columns: 240px 1fr;
+  gap: 12px;
   align-items: flex-start;
 }
 
@@ -552,7 +561,7 @@ body.dark .card {
 .board {
   display: flex;
   gap: 10px;
-  overflow-x: auto;
+  overflow-x: hidden;
   overflow-y: hidden;
   padding-bottom: 10px;
   -webkit-overflow-scrolling: touch;
@@ -584,9 +593,9 @@ body.dark .card {
   border: 1px solid var(--border);
   min-height: 400px;
   max-height: calc(100vh - 250px);
-  min-width: 200px;
+  min-width: 220px;
   max-width: 300px;
-  width: 250px;
+  width: 260px;
   flex-shrink: 0;
   transition: background-color 0.3s ease, border-color 0.3s ease;
   display: flex;
@@ -811,11 +820,128 @@ body.dark .badge-priority-high {
       .layout { grid-template-columns:1fr; }
       .board { grid-template-columns:1fr; }
     }
+
+/* Мобильная разметка Kanban: колонки в столбик, чтобы не было горизонтальной ширины */
+@media (max-width:640px) {
+  .board {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .column {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    flex-shrink: 1;
+  }
+}
+
+    /* Быстрые метрики для защиты: показываем живую сводку поверх канбана */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 900px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .stats-grid { grid-template-columns: 1fr; }
+    }
+
+    .stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      box-shadow: 0 6px 16px rgba(15,23,42,0.04);
+    }
+
+    body.dark .stat {
+      background: rgba(255,255,255,0.03);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .stat .label {
+      font-size: 12px;
+      color: var(--small-text);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .stat .value {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.4px;
+    }
+
+    /* Тарифы (для защиты/стартап-вайба) */
+    .tariffs-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .tariffs-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 520px) {
+      .tariffs-grid { grid-template-columns: 1fr; }
+    }
+
+    .tariff {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--input-border);
+      border-radius: 12px;
+      padding: 14px 14px 12px;
+      box-shadow: 0 6px 16px rgba(15,23,42,0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    body.dark .tariff {
+      background: rgba(255,255,255,0.03);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.15);
+    }
+
+    .tariff .name {
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .tariff .price {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: -0.4px;
+      line-height: 1.1;
+    }
+
+    .tariff .audience {
+      color: var(--small-text);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .tariff .tag {
+      display: inline-flex;
+      width: fit-content;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 999px;
+      border: 1px solid var(--input-border);
+      color: var(--small-text);
+      background: rgba(0,0,0,0.02);
+    }
   </style>
 </head>
 <body>
 <header>
-  <h1>Канбан техподдержки</h1>
+      <h1>Онлайн Kanban заявок</h1>
   <div class="user">
     <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
   <button class="theme-toggle" onclick="toggleTheme()" title="Переключить тему">
@@ -851,9 +977,56 @@ body.dark .badge-priority-high {
 </header>
 <main>
   <div id="transferRequestsContainer" style="display: none; margin-bottom: 16px;"></div>
+  <div class="card">
+    <h2 style="margin:0 0 8px;">Сводка</h2>
+    <div class="stats-grid">
+      <div class="stat">
+        <div class="label">Всего тикетов</div>
+        <div class="value" id="statTotalTickets">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Открытые (new + in_progress)</div>
+        <div class="value" id="statOpenTickets">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Закрыто сегодня</div>
+        <div class="value" id="statClosedToday">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">Онлайн сотрудников</div>
+        <div class="value" id="statOnlineEmployees">0</div>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px;">
+    <h2 style="margin:0 0 8px;">Тарифы</h2>
+    <div class="small" style="margin-top:-2px; color: var(--small-text);">
+      Монетизация идёт через три тарифа.
+    </div>
+    <div class="tariffs-grid">
+      <div class="tariff">
+        <div class="name">Pro</div>
+        <div class="price">$9.99/мес.</div>
+        <div class="audience">Целевая аудитория: фрилансеры.</div>
+        <div class="tag">Для старта</div>
+      </div>
+      <div class="tariff">
+        <div class="name">Business</div>
+        <div class="price">$29.99/мес.</div>
+        <div class="audience">Целевая аудитория: малый бизнес.</div>
+        <div class="tag">Для команды</div>
+      </div>
+      <div class="tariff">
+        <div class="name">Enterprise</div>
+        <div class="price">$40/мес.</div>
+        <div class="audience">Целевая аудитория: корпорации.</div>
+        <div class="tag">Масштаб</div>
+      </div>
+    </div>
+  </div>
   <div class="layout">
     <div class="card">
-      <h2>Создать задачу (дежурный)</h2>
+      <h2>Создать заявку</h2>
       <div class="field">
         <label>Источник</label>
         <input id="sourceInput" placeholder="WhatsApp, Telegram, Звонок и т.п.">
@@ -875,8 +1048,8 @@ body.dark .badge-priority-high {
       </div>
       <button class="btn btn-primary" onclick="createTicket()">Создать</button>
       <p class="small" style="margin-top:6px;">
-        После создания задача появится в колонке «Новые» и через 10 минут,
-        если её никто не возьмёт, она упадёт на сотрудника с минимальным количеством задач.
+        После создания заявка появится в колонке «Новые».
+        Если никто не возьмёт задачу в течение 10 минут, она автоматически будет направлена сотруднику с минимальной загрузкой.
       </p>
     </div>
 
@@ -893,17 +1066,14 @@ body.dark .badge-priority-high {
           <h3>Активно <span id="countActive"></span></h3>
         </div>
         <div class="column" id="colWaitingClient">
-          <h3>Ожидание клиента <span id="countWaitingClient"></span></h3>
-        </div>
-        <div class="column" id="colWaitingSenior">
-          <h3>Ожидание старшего <span id="countWaitingSenior"></span></h3>
+          <h3>Ожидает обработки <span id="countWaitingClient"></span></h3>
         </div>
         <div class="column" id="colWaitingExpert">
-          <h3>Ожидание эксперта <span id="countWaitingExpert"></span></h3>
+          <h3>На проверке <span id="countWaitingExpert"></span></h3>
         </div>
         <div class="column" id="colClosed">
           <h3>
-            Закрытые <span id="countClosed"></span>
+            Завершённые <span id="countClosed"></span>
             <div style="margin-left: 10px; font-size: 11px; font-weight: normal; display: flex; flex-direction: column; gap: 4px;">
               <select id="closedFilterEmployee" onchange="refreshTickets()" style="padding: 4px 6px; font-size: 11px; border-radius: 4px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); width: 100%;">
                 <option value="">Все</option>
@@ -928,6 +1098,7 @@ let presenceList = [];
   let refreshTimer = null;
   let presenceTimer = null;
   let heartbeatTimer = null;
+  let overviewTimer = null;
 
   async function loadCurrentUser() {
     
@@ -953,6 +1124,26 @@ let presenceList = [];
     // Инициализируем кнопку availability сразу после загрузки пользователя
     renderAvailabilityButton();
     
+  }
+
+  async function loadOverview() {
+    try {
+      const res = await fetch('/api/analytics/overview');
+      if (!res.ok) return;
+      const data = await res.json();
+
+      const total = data.total_tickets ?? 0;
+      const open = data.open_tickets ?? 0;
+      const closedToday = data.closed_today ?? 0;
+      const online = data.online_employees ?? 0;
+
+      document.getElementById('statTotalTickets').innerText = total;
+      document.getElementById('statOpenTickets').innerText = open;
+      document.getElementById('statClosedToday').innerText = closedToday;
+      document.getElementById('statOnlineEmployees').innerText = online;
+    } catch (e) {
+      // ignore
+    }
   }
 
   async function createTicket() {
@@ -994,7 +1185,7 @@ let presenceList = [];
   async function refreshTickets() {
     // Сохраняем позиции прокрутки всех колонок перед обновлением
     const scrollPositions = {};
-    const columns = ['colNew', 'colActive', 'colWaitingClient', 'colWaitingSenior', 'colWaitingExpert', 'colClosed'];
+    const columns = ['colNew', 'colActive', 'colWaitingClient', 'colWaitingExpert', 'colClosed'];
     columns.forEach(colId => {
       const col = document.getElementById(colId);
       if (col) {
@@ -1046,7 +1237,6 @@ let presenceList = [];
     const colNew = document.getElementById('colNew');
     const colActive = document.getElementById('colActive');
     const colWaitingClient = document.getElementById('colWaitingClient');
-    const colWaitingSenior = document.getElementById('colWaitingSenior');
     const colWaitingExpert = document.getElementById('colWaitingExpert');
     const colClosed = document.getElementById('colClosed');
 
@@ -1056,7 +1246,6 @@ let presenceList = [];
     const colNewContent = colNew.querySelector('.column-content');
     const colActiveContent = colActive.querySelector('.column-content');
     const colWaitingClientContent = colWaitingClient.querySelector('.column-content');
-    const colWaitingSeniorContent = colWaitingSenior.querySelector('.column-content');
     const colWaitingExpertContent = colWaitingExpert.querySelector('.column-content');
     const colClosedContent = colClosed.querySelector('.column-content');
 
@@ -1066,17 +1255,15 @@ let presenceList = [];
     const colActiveHeader = colActive.querySelector('h3');
     if (colActiveHeader) colActiveHeader.innerHTML = 'Активно <span id="countActive"></span>';
     const colWaitingClientHeader = colWaitingClient.querySelector('h3');
-    if (colWaitingClientHeader) colWaitingClientHeader.innerHTML = 'Ожидание клиента <span id="countWaitingClient"></span>';
-    const colWaitingSeniorHeader = colWaitingSenior.querySelector('h3');
-    if (colWaitingSeniorHeader) colWaitingSeniorHeader.innerHTML = 'Ожидание старшего <span id="countWaitingSenior"></span>';
+    if (colWaitingClientHeader) colWaitingClientHeader.innerHTML = 'Ожидает обработки <span id="countWaitingClient"></span>';
     const colWaitingExpertHeader = colWaitingExpert.querySelector('h3');
-    if (colWaitingExpertHeader) colWaitingExpertHeader.innerHTML = 'Ожидание эксперта <span id="countWaitingExpert"></span>';
+    if (colWaitingExpertHeader) colWaitingExpertHeader.innerHTML = 'На проверке <span id="countWaitingExpert"></span>';
     
     // Восстанавливаем селект после очистки - сначала загружаем список сотрудников
     const closedFilterSelect = await buildClosedFilterSelect(closedFilterValue);
     const colClosedHeader = colClosed.querySelector('h3');
     if (colClosedHeader) {
-      colClosedHeader.innerHTML = `Закрытые <span id="countClosed"></span><div style="margin-left: 10px; font-size: 11px; font-weight: normal; display: flex; flex-direction: column; gap: 4px;">${closedFilterSelect}</div>`;
+      colClosedHeader.innerHTML = `Завершённые <span id="countClosed"></span><div style="margin-left: 10px; font-size: 11px; font-weight: normal; display: flex; flex-direction: column; gap: 4px;">${closedFilterSelect}</div>`;
     }
     
     // Создаём временные контейнеры для нового контента, чтобы избежать моргания
@@ -1086,8 +1273,6 @@ let presenceList = [];
     tempActiveContent.className = 'column-content';
     const tempWaitingClientContent = document.createElement('div');
     tempWaitingClientContent.className = 'column-content';
-    const tempWaitingSeniorContent = document.createElement('div');
-    tempWaitingSeniorContent.className = 'column-content';
     const tempWaitingExpertContent = document.createElement('div');
     tempWaitingExpertContent.className = 'column-content';
     const tempClosedContent = document.createElement('div');
@@ -1096,7 +1281,6 @@ let presenceList = [];
     let countNew = 0;
     let countActive = 0;
     let countWaitingClient = 0;
-    let countWaitingSenior = 0;
     let countWaitingExpert = 0;
     let countClosed = 0;
 
@@ -1165,8 +1349,9 @@ let presenceList = [];
           countWaitingClient++;
           shouldIncrement = true;
         } else if (workStatus === 'waiting_senior') {
-          targetColumn = colWaitingSenior;
-          countWaitingSenior++;
+          // Для демо объединяем ожидание подтверждения со стадией ожидания обработки
+          targetColumn = colWaitingClient;
+          countWaitingClient++;
           shouldIncrement = true;
         } else if (workStatus === 'waiting_expert') {
           targetColumn = colWaitingExpert;
@@ -1225,8 +1410,6 @@ let presenceList = [];
           tempActiveContent.appendChild(el);
         } else if (targetColumn === colWaitingClient) {
           tempWaitingClientContent.appendChild(el);
-        } else if (targetColumn === colWaitingSenior) {
-          tempWaitingSeniorContent.appendChild(el);
         } else if (targetColumn === colWaitingExpert) {
           tempWaitingExpertContent.appendChild(el);
         }
@@ -1257,7 +1440,6 @@ let presenceList = [];
     document.getElementById('countNew').innerText = countNew ? countNew : '';
     document.getElementById('countActive').innerText = countActive ? countActive : '';
     document.getElementById('countWaitingClient').innerText = countWaitingClient ? countWaitingClient : '';
-    document.getElementById('countWaitingSenior').innerText = countWaitingSenior ? countWaitingSenior : '';
     document.getElementById('countWaitingExpert').innerText = countWaitingExpert ? countWaitingExpert : '';
     document.getElementById('countClosed').innerText = countClosed ? countClosed : '';
     
@@ -1277,11 +1459,6 @@ let presenceList = [];
     } else {
       colWaitingClient.appendChild(tempWaitingClientContent);
     }
-    if (colWaitingSeniorContent) {
-      colWaitingSeniorContent.replaceWith(tempWaitingSeniorContent);
-    } else {
-      colWaitingSenior.appendChild(tempWaitingSeniorContent);
-    }
     if (colWaitingExpertContent) {
       colWaitingExpertContent.replaceWith(tempWaitingExpertContent);
     } else {
@@ -1299,7 +1476,6 @@ let presenceList = [];
         'colNew': colNew,
         'colActive': colActive,
         'colWaitingClient': colWaitingClient,
-        'colWaitingSenior': colWaitingSenior,
         'colWaitingExpert': colWaitingExpert,
         'colClosed': colClosed
       };
@@ -1686,11 +1862,11 @@ function renderAvailabilityButton() {
   const btn = document.getElementById('availabilityBtn');
   if (!btn) return;
   if (currentAvailable) {
-    btn.innerText = 'Тут';
+    btn.innerText = 'Доступен';
     btn.style.background = '#10b981'; // green
     btn.style.color = '#fff';
   } else {
-    btn.innerText = 'Не тут';
+    btn.innerText = 'Недоступен';
     btn.style.background = '#f59e0b'; // yellow
     btn.style.color = '#fff';
   }
@@ -1814,10 +1990,14 @@ async function toggleAvailability() {
     // Загружаем availability сразу после загрузки пользователя
     await loadAvailability();
     await refreshTickets();
+    await loadOverview();
     startPresenceLoops();
     startRefreshLoop();
     startTransferRequestsLoop();
     checkTransferRequests(); // Проверяем сразу при загрузке
+
+    if (overviewTimer) clearInterval(overviewTimer);
+    overviewTimer = setInterval(loadOverview, 30000); // каждые 30 секунд
   }
 
   initApp();

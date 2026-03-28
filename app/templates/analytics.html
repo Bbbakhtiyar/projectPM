@@ -291,7 +291,7 @@
 <body>
 
 <header>
-  <div>📊 Аналитика заявок</div>
+  <div>📊 Аналитика заявок · <span id="planBadge">Pro</span></div>
   <div style="display:flex; gap:12px; align-items:center;">
     <div class="period-selector">
       <label for="periodSelect">Период:</label>
@@ -384,10 +384,99 @@
   </div>
 </main>
 
+<div id="demoPlanPanel" style="position:fixed; right:16px; bottom:16px; z-index:2000; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); min-width:260px; display:none;">
+  <div style="font-weight:700; margin-bottom:6px;">🎓 Режим демонстрации</div>
+  <div style="font-size:12px; color:var(--label-text); margin-bottom:8px;">Текущий тариф: <span id="demoCurrentPlan">—</span></div>
+  <div style="display:flex; gap:6px;">
+    <button class="btn btn-secondary" id="demoPlanPro" onclick="switchDemoPlan('pro')">Pro</button>
+    <button class="btn btn-secondary" id="demoPlanBusiness" onclick="switchDemoPlan('business')">Business</button>
+    <button class="btn btn-secondary" id="demoPlanEnterprise" onclick="switchDemoPlan('enterprise')">Enterprise</button>
+  </div>
+</div>
+
+<div id="toastPlan" style="position:fixed; right:16px; bottom:110px; z-index:2200; background:#111827; color:#fff; padding:10px 12px; border-radius:10px; display:none; font-size:13px;"></div>
+
+<script>
+  window.PLAN = {{ user_plan | tojson }};
+  window.PLAN_LIMITS = {{ user_limits | tojson }};
+  window.PLAN_CATALOG = {{ plan_catalog | tojson }};
+  window.IS_ADMIN_USER = {{ is_admin_user | tojson }};
+</script>
+
 <script src="https://cdn.jsdelivr.net/npm/chart.js">
 </script>
 
 <script>
+  let currentPlan = window.PLAN || 'pro';
+  let currentLimits = window.PLAN_LIMITS || {};
+
+  function planLabel(plan) {
+    if (plan === 'business') return 'Business';
+    if (plan === 'enterprise') return 'Enterprise';
+    return 'Pro';
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastPlan');
+    if (!toast) return;
+    toast.innerText = message;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+  }
+
+  function applyPlanUi() {
+    const badge = document.getElementById('planBadge');
+    if (badge) badge.innerText = planLabel(currentPlan);
+    const exportBtn = document.querySelector('.btn-export');
+    if (exportBtn && currentLimits.can_export === false) {
+      exportBtn.disabled = true;
+      exportBtn.style.opacity = '0.6';
+      exportBtn.title = '🔒 Видно в Business';
+    } else if (exportBtn) {
+      exportBtn.disabled = false;
+      exportBtn.style.opacity = '1';
+      exportBtn.title = 'Экспортировать в Excel';
+    }
+    updateDemoPanel();
+  }
+
+  function updateDemoPanel() {
+    const panel = document.getElementById('demoPlanPanel');
+    if (!panel) return;
+    panel.style.display = window.IS_ADMIN_USER ? 'block' : 'none';
+    const current = document.getElementById('demoCurrentPlan');
+    if (current) current.innerText = planLabel(currentPlan);
+    const ids = { pro: 'demoPlanPro', business: 'demoPlanBusiness', enterprise: 'demoPlanEnterprise' };
+    Object.entries(ids).forEach(([plan, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (plan === currentPlan) {
+        btn.style.fontWeight = '700';
+      } else {
+        btn.style.fontWeight = '500';
+      }
+    });
+  }
+
+  async function switchDemoPlan(plan) {
+    const res = await fetch('/admin/demo/switch-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || 'Ошибка переключения тарифа');
+      return;
+    }
+    currentPlan = data.plan;
+    currentLimits = data.limits || currentLimits;
+    window.PLAN = currentPlan;
+    window.PLAN_LIMITS = currentLimits;
+    applyPlanUi();
+    showToast(`Тариф переключён на ${planLabel(currentPlan)} ✓`);
+  }
+
   function toggleTheme() {
     const body = document.body;
     const nowDark = body.classList.toggle("dark");
@@ -441,6 +530,10 @@
   }
 
   function exportToExcel() {
+    if (currentLimits.can_export === false) {
+      showToast('🔒 Видно в Business');
+      return;
+    }
     const period = getSelectedPeriod();
     let url = '/api/analytics/export_excel';
     if (period) {
@@ -808,6 +901,7 @@ async function reloadAnalytics() {
 
 document.addEventListener('DOMContentLoaded', () => {
   restoreTheme();
+  applyPlanUi();
   reloadAnalytics();
 });
 </script>

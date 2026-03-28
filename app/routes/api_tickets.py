@@ -3,8 +3,23 @@ from app.utils.auth import login_required
 from app.models import database
 from app.utils.helpers import now_msk_iso
 from app import config
+from app.plan_config import PLAN_LIMITS, PLAN_ORDER
+from app.utils.plan_access import (
+    get_user_limits,
+    require_feature,
+    required_plan_for_limit,
+    upgrade_required_response,
+)
 
 bp = Blueprint('api_tickets', __name__, url_prefix='/api/tickets')
+
+
+def _required_plan_for_priority(priority_level):
+    for plan in PLAN_ORDER:
+        levels = PLAN_LIMITS[plan].get("priority_levels", [])
+        if priority_level in levels:
+            return plan
+    return PLAN_ORDER[-1]
 
 @bp.route('', methods=['GET'])
 @login_required
@@ -55,11 +70,42 @@ def create_ticket():
     description = data.get("description", "").strip()
     priority = data.get("priority", "normal")
 
+    if priority == "high":
+        # Backward compatibility со старым фронтом.
+        priority = "urgent"
+
     if not description:
         return jsonify({"error": "Описание обязательно"}), 400
 
-    if priority not in ("normal", "high"):
+    if priority not in ("normal", "urgent", "critical"):
         priority = "normal"
+
+    limits = get_user_limits(user)
+    max_tickets = limits.get("max_tickets", -1)
+    if max_tickets != -1:
+        conn_limit = None
+        try:
+            conn_limit = database.get_db()
+            conn_limit.execute("PRAGMA busy_timeout = 5000")
+            cur_limit = conn_limit.cursor()
+            cur_limit.execute("SELECT COUNT(*) FROM tickets")
+            current_count = cur_limit.fetchone()[0]
+            if current_count >= max_tickets:
+                required_plan = required_plan_for_limit(
+                    "max_tickets", user.get("plan", config.Config.DEFAULT_PLAN)
+                )
+                return upgrade_required_response("max_tickets", required_plan)
+        finally:
+            if conn_limit:
+                try:
+                    conn_limit.close()
+                except:
+                    pass
+
+    allowed_levels = limits.get("priority_levels", ["normal"])
+    if priority not in allowed_levels:
+        required_plan = _required_plan_for_priority(priority)
+        return upgrade_required_response("priority_levels", required_plan)
 
     now = now_msk_iso()
     created_by = user.get("display_name", "")
@@ -661,6 +707,7 @@ def transfer_ticket_reject(ticket_id):
 
 @bp.route('/<int:ticket_id>/escalate', methods=['POST'])
 @login_required
+@require_feature("can_escalate")
 def escalate_ticket(ticket_id):
     """Эскалировать задачу от специалиста к старшему специалисту или эксперту"""
     
@@ -836,7 +883,7 @@ def update_ticket(ticket_id):
         if description and not description.strip():
             return jsonify({"error": "Описание не может быть пустым"}), 400
 
-        if priority and priority not in ("normal", "high"):
+        if priority and priority not in ("normal", "urgent", "critical", "high"):
             return jsonify({"error": "Некорректный приоритет"}), 400
 
 
@@ -858,8 +905,10 @@ def update_ticket(ticket_id):
             params.append(description)
         
         if "priority" in data:
-            if priority not in ("normal", "high"):
+            if priority not in ("normal", "urgent", "critical", "high"):
                 return jsonify({"error": "Некорректный приоритет"}), 400
+            if priority == "high":
+                priority = "urgent"
             updates.append("priority = ?")
             params.append(priority)
         

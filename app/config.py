@@ -28,12 +28,26 @@ class Config:
     
 
     DEFAULT_GRADE = "specialist"
+    DEFAULT_PLAN = "pro"
     
 
 
     _default_users = {
-        "admin": {"display_name": "Admin", "password": "333", "role": "admin"},
-        "bakhtiyar": {"display_name": "Бахтияр", "password": "6949zKhr", "role": "agent", "grade": "specialist"},
+        "admin": {
+            "display_name": "Admin",
+            "password": "333",
+            "role": "admin",
+            "plan": "pro",
+            "is_admin": True,
+        },
+        "bakhtiyar": {
+            "display_name": "Бахтияр",
+            "password": "6949zKhr",
+            "role": "agent",
+            "grade": "specialist",
+            "plan": "pro",
+            "is_admin": False,
+        },
     }
     
 
@@ -48,6 +62,13 @@ class Config:
             USERS = _default_users.copy()
     else:
         USERS = _default_users.copy()
+
+    # "Миграция" пользователей: добавляем plan/is_admin для старых записей.
+    for _username, _info in USERS.items():
+        if "plan" not in _info:
+            _info["plan"] = DEFAULT_PLAN
+        if "is_admin" not in _info:
+            _info["is_admin"] = bool(_info.get("role") == "admin")
     
 
     EMPLOYEES = [

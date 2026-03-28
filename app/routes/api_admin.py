@@ -28,6 +28,8 @@ def api_admin_list_users():
             "username": username,
             "display_name": info.get("display_name", ""),
             "role": info.get("role", "agent"),
+            "plan": info.get("plan", config.Config.DEFAULT_PLAN),
+            "is_admin": bool(info.get("is_admin", False)),
         }
         if info.get("role") == "agent":
             user_data["grade"] = info.get("grade", config.Config.DEFAULT_GRADE)
@@ -49,6 +51,8 @@ def api_admin_create_user():
     password = data.get("password") or ""
     role = (data.get("role") or "agent").strip()
     grade = data.get("grade")
+    plan = (data.get("plan") or config.Config.DEFAULT_PLAN).strip().lower()
+    is_admin = bool(data.get("is_admin", False))
     
 
     if not username:
@@ -65,6 +69,9 @@ def api_admin_create_user():
     
     if role not in ("admin", "agent"):
         return jsonify({"error": "Роль должна быть 'admin' или 'agent'"}), 400
+
+    if plan not in ("pro", "business", "enterprise"):
+        return jsonify({"error": "Неверный тариф"}), 400
     
     if role == "agent" and grade and grade not in config.Config.GRADES:
         return jsonify({"error": f"Неверный грейд. Доступные: {', '.join(config.Config.GRADES.keys())}"}), 400
@@ -79,7 +86,7 @@ def api_admin_create_user():
             return jsonify({"error": "Пользователь с таким именем уже существует"}), 400
     
 
-    if create_user(username, display_name, password, role, grade):
+    if create_user(username, display_name, password, role, grade, plan=plan, is_admin=is_admin):
         return jsonify({"ok": True, "message": f"Пользователь {username} создан"}), 201
     else:
         return jsonify({"error": "Ошибка при создании пользователя"}), 500
@@ -98,6 +105,8 @@ def api_admin_update_user(username):
     password = data.get("password")
     role = data.get("role")
     grade = data.get("grade")
+    plan = data.get("plan")
+    is_admin = data.get("is_admin")
     
 
     if display_name is not None:
@@ -119,9 +128,12 @@ def api_admin_update_user(username):
     
     if grade is not None and grade not in config.Config.GRADES:
         return jsonify({"error": f"Неверный грейд. Доступные: {', '.join(config.Config.GRADES.keys())}"}), 400
+
+    if plan is not None and plan not in ("pro", "business", "enterprise"):
+        return jsonify({"error": "Неверный тариф"}), 400
     
 
-    if update_user(username, display_name, password, role, grade):
+    if update_user(username, display_name, password, role, grade, plan=plan, is_admin=is_admin):
         return jsonify({"ok": True, "message": f"Пользователь {username} обновлен"})
     else:
         return jsonify({"error": "Ошибка при обновлении пользователя"}), 500

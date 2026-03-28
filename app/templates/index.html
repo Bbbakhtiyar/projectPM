@@ -894,7 +894,7 @@ body.dark .badge-priority-high {
     }
 
     .tariff {
-      background: rgba(255,255,255,0.04);
+      background: rgba(255,255,255,0.98);
       border: 1px solid var(--input-border);
       border-radius: 12px;
       padding: 14px 14px 12px;
@@ -912,6 +912,17 @@ body.dark .badge-priority-high {
     .tariff .name {
       font-weight: 800;
       font-size: 16px;
+      color: #0f172a;
+    }
+
+    .tariff-note {
+      margin-top: -2px;
+      font-size: 11px;
+      color: #374151 !important;
+    }
+
+    body.dark .tariff-note {
+      color: var(--small-text);
     }
 
     .tariff .price {
@@ -919,12 +930,17 @@ body.dark .badge-priority-high {
       font-weight: 900;
       letter-spacing: -0.4px;
       line-height: 1.1;
+      color: #0f172a;
     }
 
     .tariff .audience {
-      color: var(--small-text);
+      color: #1f2937 !important; /* стабильный контраст для light */
       font-size: 12px;
       line-height: 1.35;
+    }
+
+    body.dark .tariff .audience {
+      color: #e2e8f0 !important;
     }
 
     .tariff .tag {
@@ -934,8 +950,18 @@ body.dark .badge-priority-high {
       font-size: 11px;
       border-radius: 999px;
       border: 1px solid var(--input-border);
-      color: var(--small-text);
-      background: rgba(0,0,0,0.02);
+      color: #111827 !important;
+      background: rgba(255,255,255,0.65);
+    }
+
+    body.dark .tariff .name,
+    body.dark .tariff .price {
+      color: #f8fafc;
+    }
+
+    body.dark .tariff .tag {
+      color: #f8fafc !important;
+      background: rgba(255,255,255,0.12);
     }
   </style>
 </head>
@@ -963,7 +989,7 @@ body.dark .badge-priority-high {
     </div>
   </div>
     <div style="display:flex;flex-direction:column;align-items:flex-end;flex-shrink:0;">
-      <div style="white-space:nowrap;">Текущий: <strong id="currentUserLabel"></strong></div>
+      <div style="white-space:nowrap;">Текущий: <strong id="currentUserLabel"></strong> · <span id="planBadge" class="badge">plan</span></div>
     <div style="margin-top:6px; display:flex; gap:6px; align-items:center;flex-wrap:wrap;">
       <button id="availabilityBtn" class="btn btn-secondary" onclick="toggleAvailability()">Загрузка...</button>
       <button class="btn btn-secondary" onclick="openChangePasswordModal()" style="font-size:13px; padding:4px 8px;">Сменить пароль</button>
@@ -998,29 +1024,30 @@ body.dark .badge-priority-high {
       </div>
     </div>
   </div>
-  <div class="card" style="margin-bottom:16px;">
+  <div class="card" id="pricing" style="margin-bottom:16px;">
     <h2 style="margin:0 0 8px;">Тарифы</h2>
-    <div class="small" style="margin-top:-2px; color: var(--small-text);">
-      Монетизация идёт через три тарифа.
-    </div>
+    <div class="tariff-note">Монетизация идёт через три тарифа.</div>
     <div class="tariffs-grid">
       <div class="tariff">
         <div class="name">Pro</div>
         <div class="price">$9.99/мес.</div>
         <div class="audience">Целевая аудитория: фрилансеры.</div>
         <div class="tag">Для старта</div>
+        <button class="btn btn-secondary" onclick="choosePlan('pro')">Выбрать</button>
       </div>
       <div class="tariff">
         <div class="name">Business</div>
         <div class="price">$29.99/мес.</div>
         <div class="audience">Целевая аудитория: малый бизнес.</div>
         <div class="tag">Для команды</div>
+        <button class="btn btn-secondary" onclick="choosePlan('business')">Выбрать</button>
       </div>
       <div class="tariff">
         <div class="name">Enterprise</div>
         <div class="price">$40/мес.</div>
         <div class="audience">Целевая аудитория: корпорации.</div>
         <div class="tag">Масштаб</div>
+        <button class="btn btn-secondary" onclick="choosePlan('enterprise')">Выбрать</button>
       </div>
     </div>
   </div>
@@ -1043,10 +1070,12 @@ body.dark .badge-priority-high {
         <label>Приоритет</label>
         <select id="priorityInput">
           <option value="normal">Обычный</option>
-          <option value="high">Срочно</option>
+          <option value="urgent">Срочный</option>
+          <option value="critical">Критичный</option>
         </select>
       </div>
-      <button class="btn btn-primary" onclick="createTicket()">Создать</button>
+      <button id="createTicketBtn" class="btn btn-primary" onclick="createTicket()">Создать</button>
+      <p class="small" id="createLimitHint" style="margin-top:4px;"></p>
       <p class="small" style="margin-top:6px;">
         После создания заявка появится в колонке «Новые».
         Если никто не возьмёт задачу в течение 10 минут, она автоматически будет направлена сотруднику с минимальной загрузкой.
@@ -1090,15 +1119,232 @@ body.dark .badge-priority-high {
   </div>
 </main>
 
+<div id="upgradeModal" class="modal-overlay">
+  <div class="modal">
+    <h2 style="margin:0 0 10px;">Эта функция недоступна в вашем тарифе</h2>
+    <div id="upgradeModalBody" class="small" style="font-size:13px; margin-bottom:12px;"></div>
+    <div class="modal-actions">
+      <button class="btn btn-secondary" onclick="closeUpgradeModal()">Закрыть</button>
+      <button class="btn btn-primary" onclick="goToPricing()">Перейти к тарифам</button>
+    </div>
+  </div>
+</div>
+
+<div id="demoPlanPanel" style="position:fixed; right:16px; bottom:16px; z-index:2000; background:var(--card-bg); border:1px solid var(--input-border); border-radius:12px; padding:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); min-width:260px; display:none;">
+  <div style="font-weight:700; margin-bottom:6px;">🎓 Режим демонстрации</div>
+  <div class="small" style="margin-bottom:8px;">Текущий тариф: <span id="demoCurrentPlan">—</span></div>
+  <div style="display:flex; gap:6px; margin-bottom:8px;">
+    <button class="btn btn-secondary" id="demoPlanPro" onclick="switchDemoPlan('pro')">Pro</button>
+    <button class="btn btn-secondary" id="demoPlanBusiness" onclick="switchDemoPlan('business')">Business</button>
+    <button class="btn btn-secondary" id="demoPlanEnterprise" onclick="switchDemoPlan('enterprise')">Enterprise</button>
+  </div>
+  <div class="small">⚡ Переключается мгновенно</div>
+</div>
+
+<div id="toastPlan" style="position:fixed; right:16px; bottom:110px; z-index:2200; background:#111827; color:#fff; padding:10px 12px; border-radius:10px; display:none; font-size:13px;"></div>
+
+<script>
+  window.PLAN = {{ user_plan | tojson }};
+  window.PLAN_LIMITS = {{ user_limits | tojson }};
+  window.PLAN_CATALOG = {{ plan_catalog | tojson }};
+  window.IS_ADMIN_USER = {{ is_admin_user | tojson }};
+</script>
 <script>
 let presenceList = [];
   let currentUser = null;
   let currentUserRole = null;
   let currentUserGrade = null;
+  let currentPlan = window.PLAN || 'pro';
+  let currentLimits = window.PLAN_LIMITS || {};
+  let currentTicketCount = 0;
   let refreshTimer = null;
   let presenceTimer = null;
   let heartbeatTimer = null;
   let overviewTimer = null;
+  const FEATURE_LABELS = {
+    can_escalate: 'эскалации',
+    can_assign_to_others: 'назначения другим сотрудникам',
+    can_export: 'экспорта',
+    can_see_analytics: 'аналитики',
+    max_tickets: 'лимита задач',
+    priority_levels: 'расширенных приоритетов'
+  };
+
+  function planLabel(plan) {
+    if (!plan) return 'Pro';
+    if (plan === 'enterprise') return 'Enterprise';
+    if (plan === 'business') return 'Business';
+    return 'Pro';
+  }
+
+  function updatePlanBadge() {
+    const badge = document.getElementById('planBadge');
+    if (!badge) return;
+    badge.innerText = planLabel(currentPlan);
+  }
+
+  function requiredPlanForFeature(feature) {
+    const catalog = window.PLAN_CATALOG || {};
+    const ordered = ['pro', 'business', 'enterprise'];
+    if (feature === 'priority_levels') {
+      return 'business';
+    }
+    if (feature === 'max_tickets' || feature === 'max_users') {
+      const currentValue = (catalog[currentPlan] || {})[feature];
+      if (currentValue === -1) return currentPlan;
+      for (const p of ordered) {
+        const v = (catalog[p] || {})[feature];
+        if (v === -1 || (typeof v === 'number' && v > currentValue)) return p;
+      }
+      return 'enterprise';
+    }
+    for (const p of ordered) {
+      const cfg = catalog[p] || {};
+      if (cfg[feature] === true) return p;
+    }
+    return 'enterprise';
+  }
+
+  function showUpgradeModal(feature, requiredPlan) {
+    const modal = document.getElementById('upgradeModal');
+    const body = document.getElementById('upgradeModalBody');
+    if (!modal || !body) return;
+    const featureLabel = FEATURE_LABELS[feature] || feature;
+    body.innerText = `Для использования ${featureLabel} перейдите на тариф ${planLabel(requiredPlan)}.`;
+    modal.classList.add('show');
+  }
+
+  function closeUpgradeModal() {
+    const modal = document.getElementById('upgradeModal');
+    if (modal) modal.classList.remove('show');
+  }
+
+  function goToPricing() {
+    closeUpgradeModal();
+    const block = document.getElementById('pricing');
+    if (block) block.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function updateCreateTicketState() {
+    const btn = document.getElementById('createTicketBtn');
+    const hint = document.getElementById('createLimitHint');
+    if (!btn || !hint) return;
+    const maxTickets = currentLimits.max_tickets ?? -1;
+    if (maxTickets !== -1 && currentTicketCount >= maxTickets) {
+      btn.disabled = true;
+      btn.style.opacity = '0.6';
+      btn.style.cursor = 'not-allowed';
+      hint.innerText = `Лимит задач: ${currentTicketCount}/${maxTickets} 🔒 Видно в ${planLabel(requiredPlanForFeature('max_tickets'))}`;
+    } else {
+      btn.disabled = false;
+      btn.style.opacity = '1';
+      btn.style.cursor = 'pointer';
+      if (maxTickets === -1) {
+        hint.innerText = 'Лимит задач: без ограничений';
+      } else {
+        hint.innerText = `Лимит задач: ${currentTicketCount}/${maxTickets}`;
+      }
+    }
+  }
+
+  function applyPlanRestrictions() {
+    updatePlanBadge();
+    updateCreateTicketState();
+    const priorityInput = document.getElementById('priorityInput');
+    if (priorityInput) {
+      const allowed = currentLimits.priority_levels || ['normal'];
+      Array.from(priorityInput.options).forEach(opt => {
+        const isAllowed = allowed.includes(opt.value);
+        opt.disabled = !isAllowed;
+        if (!isAllowed) opt.text = `${opt.text.replace(' 🔒', '')} 🔒`;
+      });
+      if (!allowed.includes(priorityInput.value)) {
+        priorityInput.value = allowed[0] || 'normal';
+      }
+    }
+  }
+
+  function showToast(message) {
+    const toast = document.getElementById('toastPlan');
+    if (!toast) return;
+    toast.innerText = message;
+    toast.style.display = 'block';
+    setTimeout(() => { toast.style.display = 'none'; }, 2200);
+  }
+
+  async function choosePlan(plan) {
+    try {
+      const res = await fetch('/account/plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Не удалось переключить тариф');
+        return;
+      }
+      currentPlan = data.plan;
+      const catalog = window.PLAN_CATALOG || {};
+      currentLimits = data.limits || catalog[currentPlan] || currentLimits;
+      window.PLAN = currentPlan;
+      window.PLAN_LIMITS = currentLimits;
+      applyPlanRestrictions();
+      refreshTickets();
+      showToast(`Тариф переключён на ${planLabel(currentPlan)} ✓`);
+    } catch (e) {
+      alert('Ошибка соединения');
+    }
+  }
+
+  function updateDemoPanel() {
+    const panel = document.getElementById('demoPlanPanel');
+    if (!panel) return;
+    panel.style.display = window.IS_ADMIN_USER ? 'block' : 'none';
+    const title = document.getElementById('demoCurrentPlan');
+    if (title) title.innerText = planLabel(currentPlan);
+    const ids = {
+      pro: 'demoPlanPro',
+      business: 'demoPlanBusiness',
+      enterprise: 'demoPlanEnterprise'
+    };
+    Object.entries(ids).forEach(([plan, id]) => {
+      const btn = document.getElementById(id);
+      if (!btn) return;
+      if (plan === currentPlan) {
+        btn.classList.remove('btn-secondary');
+        btn.classList.add('btn-primary');
+      } else {
+        btn.classList.remove('btn-primary');
+        btn.classList.add('btn-secondary');
+      }
+    });
+  }
+
+  async function switchDemoPlan(plan) {
+    try {
+      const res = await fetch('/admin/demo/switch-plan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ plan })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Ошибка переключения демо-тарифа');
+        return;
+      }
+      currentPlan = data.plan;
+      currentLimits = data.limits || currentLimits;
+      window.PLAN = currentPlan;
+      window.PLAN_LIMITS = currentLimits;
+      updateDemoPanel();
+      applyPlanRestrictions();
+      refreshTickets();
+      showToast(`Тариф переключён на ${planLabel(currentPlan)} ✓`);
+    } catch (e) {
+      alert('Ошибка соединения');
+    }
+  }
 
   async function loadCurrentUser() {
     
@@ -1111,18 +1357,27 @@ let presenceList = [];
     currentUser = data.display_name || data.username;
     currentUserRole = data.role || null;
     currentUserGrade = data.grade || null;
+    currentPlan = data.plan || currentPlan;
+    currentLimits = data.limits || currentLimits;
+    window.PLAN = currentPlan;
+    window.PLAN_LIMITS = currentLimits;
+    window.IS_ADMIN_USER = data.is_admin === true || window.IS_ADMIN_USER === true;
     
     
     document.getElementById('currentUserLabel').innerText = currentUser;
     
-    // Показываем ссылки для администраторов
-    if (currentUserRole === 'admin') {
+    // Ссылку аналитики показываем по плану, управление пользователями только admin.
+    if (currentLimits.can_see_analytics === true || currentUserRole === 'admin') {
       document.getElementById('analyticsLink').style.display = 'inline';
+    }
+    if (currentUserRole === 'admin') {
       document.getElementById('usersLink').style.display = 'inline';
     }
     
     // Инициализируем кнопку availability сразу после загрузки пользователя
     renderAvailabilityButton();
+    applyPlanRestrictions();
+    updateDemoPanel();
     
   }
 
@@ -1147,6 +1402,11 @@ let presenceList = [];
   }
 
   async function createTicket() {
+    const maxTickets = currentLimits.max_tickets ?? -1;
+    if (maxTickets !== -1 && currentTicketCount >= maxTickets) {
+      showUpgradeModal('max_tickets', requiredPlanForFeature('max_tickets'));
+      return;
+    }
     
     const source = document.getElementById('sourceInput').value.trim();
     const client = document.getElementById('clientInput').value.trim();
@@ -1171,7 +1431,11 @@ let presenceList = [];
 
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
-      alert(data.error || 'Ошибка при создании задачи');
+      if (data.error === 'upgrade_required') {
+        showUpgradeModal(data.feature, data.required_plan || requiredPlanForFeature(data.feature));
+      } else {
+        alert(data.error || 'Ошибка при создании задачи');
+      }
       return;
     }
 
@@ -1233,6 +1497,8 @@ let presenceList = [];
   }
 
   async function renderBoard(data, scrollPositions = {}) {
+    currentTicketCount = Array.isArray(data) ? data.length : 0;
+    updateCreateTicketState();
     
     const colNew = document.getElementById('colNew');
     const colActive = document.getElementById('colActive');
@@ -1286,7 +1552,8 @@ let presenceList = [];
 
     data.forEach(t => {
       const el = document.createElement('div');
-      el.className = 'ticket' + (t.priority === 'high' ? ' high' : '');
+      const isHighLike = t.priority === 'high' || t.priority === 'urgent' || t.priority === 'critical';
+      el.className = 'ticket' + (isHighLike ? ' high' : '');
       el.setAttribute('data-ticket-id', t.id);
       el.onclick = (e) => {
         // Не открываем модальное окно, если клик был по кнопке или по области действий
@@ -1301,7 +1568,7 @@ let presenceList = [];
           <div class="ticket-title">#${t.id} ${t.client ? '· ' + escapeHtml(t.client) : ''}</div>
           <div>
             <span class="badge ${t.priority === 'high' ? 'badge-priority-high' : ''}">
-              ${t.priority === 'high' ? 'Срочно' : 'Обыч.'}
+              ${t.priority === 'critical' ? 'Критич.' : (t.priority === 'urgent' || t.priority === 'high' ? 'Срочно' : 'Обыч.')}
             </span>
           </div>
         </div>
@@ -1383,11 +1650,27 @@ let presenceList = [];
             // - для старших специалистов: всегда (чтобы могли эскалировать на эксперта)
             if ((currentUserGrade === 'specialist' && t.escalation_status !== 'escalated') ||
                 (currentUserGrade === 'senior_specialist')) {
-              const escalateBtn = document.createElement('button');
-              escalateBtn.className = 'btn btn-secondary btn-escalate';
-              escalateBtn.innerText = 'Эскалировать';
-              escalateBtn.onclick = () => openEscalateModal(t.id);
-              actions.appendChild(escalateBtn);
+              if (currentLimits.can_escalate === false) {
+                const locked = document.createElement('button');
+                locked.className = 'btn btn-secondary';
+                locked.innerText = '🔒 Эскалация';
+                locked.title = `Доступно в ${planLabel(requiredPlanForFeature('can_escalate'))}`;
+                locked.onclick = () => showUpgradeModal('can_escalate', requiredPlanForFeature('can_escalate'));
+                actions.appendChild(locked);
+
+                const lockHint = document.createElement('div');
+                lockHint.className = 'small';
+                lockHint.style.width = '100%';
+                lockHint.style.textAlign = 'right';
+                lockHint.innerText = `🔒 Видно в ${planLabel(requiredPlanForFeature('can_escalate'))}`;
+                actions.appendChild(lockHint);
+              } else {
+                const escalateBtn = document.createElement('button');
+                escalateBtn.className = 'btn btn-secondary btn-escalate';
+                escalateBtn.innerText = 'Эскалировать';
+                escalateBtn.onclick = () => openEscalateModal(t.id);
+                actions.appendChild(escalateBtn);
+              }
             }
           } else if (currentUserRole === 'admin') {
             // Администратор может принудительно передавать любые задачи
@@ -2126,6 +2409,14 @@ async function toggleAvailability() {
         }
       });
     }
+    const upgradeModal = document.getElementById('upgradeModal');
+    if (upgradeModal) {
+      upgradeModal.addEventListener('click', (e) => {
+        if (e.target === upgradeModal) {
+          closeUpgradeModal();
+        }
+      });
+    }
   });
 
   // ---------- ПЕРЕДАЧА ЗАДАЧИ И ВЫДАЧА ЗАДАЧ ----------
@@ -2473,8 +2764,13 @@ async function toggleAvailability() {
     try {
       const res = await fetch('/api/employees_for_escalation');
       if (!res.ok) {
-        errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
-        errorDiv.style.display = 'block';
+        const data = await res.json().catch(() => ({}));
+        if (data.error === 'upgrade_required') {
+          showUpgradeModal(data.feature, data.required_plan || requiredPlanForFeature(data.feature));
+        } else {
+          errorDiv.innerText = 'Ошибка загрузки списка сотрудников';
+          errorDiv.style.display = 'block';
+        }
         return;
       }
       const data = await res.json();
@@ -2875,8 +3171,12 @@ async function toggleAvailability() {
       const data = await res.json();
       
       if (!res.ok) {
-        errorDiv.innerText = data.error || 'Ошибка при эскалации задачи';
-        errorDiv.style.display = 'block';
+        if (data.error === 'upgrade_required') {
+          showUpgradeModal(data.feature, data.required_plan || requiredPlanForFeature(data.feature));
+        } else {
+          errorDiv.innerText = data.error || 'Ошибка при эскалации задачи';
+          errorDiv.style.display = 'block';
+        }
         return;
       }
       

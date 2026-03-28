@@ -66,9 +66,13 @@ def update_user_password(username, new_password):
     config.Config.USERS[username]["password"] = new_password
     
 
-    return save_users_to_file()
+    saved = save_users_to_file()
+    if saved:
+        from app.utils.plan_access import persist_user_profile
+        persist_user_profile(username)
+    return saved
 
-def create_user(username, display_name, password, role="agent", grade=None):
+def create_user(username, display_name, password, role="agent", grade=None, plan=None, is_admin=None):
     """
     Создает нового пользователя в конфигурации и сохраняет в JSON файл.
     Возвращает True если успешно, False если пользователь уже существует.
@@ -76,10 +80,20 @@ def create_user(username, display_name, password, role="agent", grade=None):
     if username in config.Config.USERS:
         return False
     
+    if plan is None:
+        plan = config.Config.DEFAULT_PLAN
+
+    # Demo-правило: первый пользователь или admin@admin.com становится админом.
+    if is_admin is None:
+        is_first_user = len(config.Config.USERS) == 0
+        is_admin = bool(is_first_user or username == "admin@admin.com" or role == "admin")
+
     user_data = {
         "display_name": display_name,
         "password": password,
-        "role": role
+        "role": role,
+        "plan": plan,
+        "is_admin": bool(is_admin),
     }
     
 
@@ -100,9 +114,13 @@ def create_user(username, display_name, password, role="agent", grade=None):
         ]
     
 
-    return save_users_to_file()
+    saved = save_users_to_file()
+    if saved:
+        from app.utils.plan_access import persist_user_profile
+        persist_user_profile(username)
+    return saved
 
-def update_user(username, display_name=None, password=None, role=None, grade=None):
+def update_user(username, display_name=None, password=None, role=None, grade=None, plan=None, is_admin=None):
     """
     Обновляет данные пользователя в конфигурации и сохраняет в JSON файл.
     Возвращает True если успешно, False если пользователь не найден.
@@ -122,6 +140,12 @@ def update_user(username, display_name=None, password=None, role=None, grade=Non
 
         if role != "agent" and "grade" in config.Config.USERS[username]:
             del config.Config.USERS[username]["grade"]
+
+    if plan is not None:
+        config.Config.USERS[username]["plan"] = plan
+
+    if is_admin is not None:
+        config.Config.USERS[username]["is_admin"] = bool(is_admin)
     
 
     if role == "agent" or (role is None and config.Config.USERS[username].get("role") == "agent"):
@@ -159,4 +183,25 @@ def delete_user(username):
     ]
     
 
-    return save_users_to_file()
+    saved = save_users_to_file()
+    if saved:
+        from app.models import database
+        conn = None
+        try:
+            conn = database.get_db()
+            conn.execute("PRAGMA busy_timeout = 5000")
+            conn.execute("DELETE FROM user_profiles WHERE username = ?", (username,))
+            conn.commit()
+        except Exception:
+            if conn:
+                try:
+                    conn.rollback()
+                except Exception:
+                    pass
+        finally:
+            if conn:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+    return saved

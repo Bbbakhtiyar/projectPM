@@ -7,8 +7,31 @@ from app.utils.auth import login_required
 from app.models import database
 from app.utils.helpers import now_msk, parse_msk_datetime, username_to_display
 from app import config
+from app.utils.plan_access import get_user_limits, required_plan_for_feature, upgrade_required_response
 
 bp = Blueprint('api_analytics', __name__, url_prefix='/api/analytics')
+
+
+@bp.before_request
+def analytics_plan_guard():
+    # session читается внутри login_required в endpoint; здесь используем flask.session напрямую.
+    from flask import session as flask_session
+
+    session_user = flask_session.get("user")
+    if not session_user:
+        return None
+
+    limits = get_user_limits(session_user)
+    endpoint_name = request.endpoint or ""
+
+    if endpoint_name.endswith(".export_excel") or endpoint_name.endswith("export_excel"):
+        if not limits.get("can_export", False):
+            return upgrade_required_response("can_export", required_plan_for_feature("can_export"))
+    else:
+        if not limits.get("can_see_analytics", False):
+            return upgrade_required_response("can_see_analytics", required_plan_for_feature("can_see_analytics"))
+
+    return None
 
 
 def get_date_filter(days):

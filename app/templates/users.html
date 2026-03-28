@@ -319,6 +319,7 @@ table tr:hover {
   <h1>Онлайн Kanban</h1>
   <div class="user">
     <span id="currentUserLabel">Загрузка...</span>
+    <span class="badge" id="planBadge">Pro</span>
     <a href="/">Главная</a>
     <a href="/analytics">Аналитика</a>
     <a href="/logout">Выйти</a>
@@ -359,6 +360,25 @@ table tr:hover {
     </div>
   </div>
 </main>
+
+<div id="demoPlanPanel" style="position:fixed; right:16px; bottom:16px; z-index:2000; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; padding:12px; box-shadow:0 10px 24px rgba(0,0,0,0.2); min-width:260px; display:none;">
+  <div style="font-weight:700; margin-bottom:6px;">🎓 Режим демонстрации</div>
+  <div style="font-size:12px; color:var(--label-text); margin-bottom:8px;">Текущий тариф: <span id="demoCurrentPlan">—</span></div>
+  <div style="display:flex; gap:6px;">
+    <button class="btn btn-secondary btn-small" id="demoPlanPro" onclick="switchDemoPlan('pro')">Pro</button>
+    <button class="btn btn-secondary btn-small" id="demoPlanBusiness" onclick="switchDemoPlan('business')">Business</button>
+    <button class="btn btn-secondary btn-small" id="demoPlanEnterprise" onclick="switchDemoPlan('enterprise')">Enterprise</button>
+  </div>
+</div>
+
+<div id="toastPlan" style="position:fixed; right:16px; bottom:110px; z-index:2200; background:#111827; color:#fff; padding:10px 12px; border-radius:10px; display:none; font-size:13px;"></div>
+
+<script>
+  window.PLAN = {{ user_plan | tojson }};
+  window.PLAN_LIMITS = {{ user_limits | tojson }};
+  window.PLAN_CATALOG = {{ plan_catalog | tojson }};
+  window.IS_ADMIN_USER = {{ is_admin_user | tojson }};
+</script>
 
 
 <div class="modal-overlay" id="userModal">
@@ -409,6 +429,59 @@ table tr:hover {
 <script>
 let currentEditingUsername = null;
 let usersList = [];
+let currentPlan = window.PLAN || 'pro';
+
+function planLabel(plan) {
+  if (plan === 'business') return 'Business';
+  if (plan === 'enterprise') return 'Enterprise';
+  return 'Pro';
+}
+
+function showToast(message) {
+  const toast = document.getElementById('toastPlan');
+  if (!toast) return;
+  toast.innerText = message;
+  toast.style.display = 'block';
+  setTimeout(() => {
+    toast.style.display = 'none';
+  }, 2200);
+}
+
+function updatePlanUi() {
+  const badge = document.getElementById('planBadge');
+  if (badge) badge.innerText = planLabel(currentPlan);
+  updateDemoPanel();
+}
+
+function updateDemoPanel() {
+  const panel = document.getElementById('demoPlanPanel');
+  if (!panel) return;
+  panel.style.display = window.IS_ADMIN_USER ? 'block' : 'none';
+  const current = document.getElementById('demoCurrentPlan');
+  if (current) current.innerText = planLabel(currentPlan);
+}
+
+async function switchDemoPlan(plan) {
+  try {
+    const res = await fetch('/admin/demo/switch-plan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      alert(data.error || 'Ошибка переключения тарифа');
+      return;
+    }
+    currentPlan = data.plan;
+    window.PLAN = data.plan;
+    window.PLAN_LIMITS = data.limits || window.PLAN_LIMITS;
+    updatePlanUi();
+    showToast(`Тариф переключён на ${planLabel(currentPlan)} ✓`);
+  } catch (e) {
+    alert('Ошибка соединения с сервером');
+  }
+}
 
 async function loadCurrentUser() {
   const res = await fetch('/api/me');
@@ -418,6 +491,9 @@ async function loadCurrentUser() {
   }
   const data = await res.json();
   document.getElementById('currentUserLabel').innerText = data.display_name || data.username;
+  currentPlan = data.plan || currentPlan;
+  window.IS_ADMIN_USER = data.is_admin === true || window.IS_ADMIN_USER === true;
+  updatePlanUi();
 }
 
 async function loadUsers() {

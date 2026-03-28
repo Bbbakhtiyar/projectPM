@@ -1,5 +1,6 @@
 import sqlite3
 from app import config
+from datetime import datetime, timezone
 
 def get_db():
     conn = sqlite3.connect(config.Config.DB_PATH, check_same_thread=False)
@@ -110,6 +111,35 @@ def init_db():
         )
         """
     )
+
+    # Профильные поля тарифа/демо-админа (псевдо-миграция для SQLite).
+    cur.execute(
+        """
+        CREATE TABLE IF NOT EXISTS user_profiles (
+            username TEXT PRIMARY KEY,
+            plan TEXT NOT NULL DEFAULT 'pro',
+            is_admin INTEGER NOT NULL DEFAULT 0,
+            created_at TEXT
+        )
+        """
+    )
+
+    for username, info in config.Config.USERS.items():
+        cur.execute(
+            """
+            INSERT INTO user_profiles(username, plan, is_admin, created_at)
+            VALUES(?, ?, ?, ?)
+            ON CONFLICT(username) DO UPDATE SET
+                plan = excluded.plan,
+                is_admin = excluded.is_admin
+            """,
+            (
+                username,
+                info.get("plan", config.Config.DEFAULT_PLAN),
+                1 if info.get("is_admin", False) else 0,
+                datetime.now(timezone.utc).isoformat(),
+            ),
+        )
 
     conn.commit()
     conn.close()

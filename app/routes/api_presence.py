@@ -3,6 +3,7 @@ from app.utils.auth import login_required
 from app.models import database
 from app.utils.helpers import now_msk, now_msk_iso, parse_msk_datetime
 from app import config
+from app.utils.plan_access import get_user_limits, require_feature, sync_session_plan
 
 bp = Blueprint("api_presence", __name__, url_prefix="/api")
 
@@ -115,6 +116,8 @@ def me():
     JS ожидает: {display_name, username, role, grade?}
     """
     user = session.get("user") or {}
+    user = sync_session_plan(user) or {}
+    session["user"] = user
     username = user.get("username")
     display_name = user.get("display_name")
     role = user.get("role")
@@ -131,6 +134,9 @@ def me():
         "display_name": display_name or username,
         "role": role,
         "grade": grade,
+        "plan": user.get("plan", config.Config.DEFAULT_PLAN),
+        "is_admin": bool(user.get("is_admin", False)),
+        "limits": get_user_limits(user),
     })
 
 
@@ -185,6 +191,7 @@ def set_availability():
 
 @bp.route("/employees_for_escalation", methods=["GET"])
 @login_required
+@require_feature("can_escalate")
 def employees_for_escalation():
     """
     Список сотрудников для модалки эскалации.
